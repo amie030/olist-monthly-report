@@ -1,0 +1,70 @@
+{
+  "summary": "8月GMV同比增长52.7%但环比微降2.7%，用户数和订单量同比大增超50%但客单价下降，表明增长主要靠新客拉动而非客单价提升。家居生活品类占比22.1%领先，东南部区域贡献超七成GMV。需警惕客单价下滑和区域集中风险，建议优化品类组合和拓展区域市场。",
+  "risks": [
+    {
+      "title": "客单价环比下降拖累GMV增长",
+      "content": "8月GMV环比下降2.7%，尽管订单量增长3.1%，但客单价从R$128.8降至R$121.8，降幅5.4%，抵消了订单增长，需关注低价促销或用户结构变化。",
+      "severity": "high",
+      "key_finding": "客单价环比下降5.4%抵消了订单量3.1%的增长，导致GMV环比下滑",
+      "data_used": [
+        "avg_order_value",
+        "order_count",
+        "gmv"
+      ],
+      "metric_refs": [
+        "avg_order_value",
+        "order_count",
+        "gmv",
+        "mom_change"
+      ]
+    },
+    {
+      "title": "区域集中度过高",
+      "content": "东南部GMV占比71.1%，而北部仅1.7%，区域发展极不均衡，过度依赖单一区域，抗风险能力弱。",
+      "severity": "medium",
+      "key_finding": "东南部GMV占比71.1%，北部仅1.7%，区域集中度高",
+      "data_used": [
+        "region_share"
+      ],
+      "metric_refs": [
+        "region_share"
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "title": "同比强劲增长，用户基础扩大",
+      "content": "GMV、订单量、用户数同比均增长超50%，显示平台吸引力增强，新用户转化效果显著，需巩固增长势头。",
+      "severity": "positive",
+      "key_finding": "GMV同比增长52.7%，用户数同比增长53.4%，订单量同比增长51.5%",
+      "data_used": [
+        "gmv",
+        "user_count",
+        "order_count"
+      ],
+      "metric_refs": [
+        "gmv",
+        "user_count",
+        "order_count",
+        "yoy_change"
+      ]
+    },
+    {
+      "title": "家居生活品类为核心增长引擎",
+      "content": "家居生活品类GMV占比22.1%，领先其他品类，可作为重点深耕领域，带动整体增长。",
+      "severity": "info",
+      "key_finding": "家居生活品类GMV占比22.1%，是最大的品类",
+      "data_used": [
+        "category_share"
+      ],
+      "metric_refs": [
+        "category_share"
+      ]
+    }
+  ],
+  "recommendations": [
+    "提升客单价：通过捆绑销售或满减活动，鼓励用户增加购买件数。",
+    "拓展区域市场：针对北部和东北部制定区域营销策略，如本地化选品或联合推广。",
+    "深化家居品类：增加家居生活品类SKU，结合内容营销提升转化。"
+  ]
+}

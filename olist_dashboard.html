@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olist E-Commerce Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: #f8fafc; color: #0f172a; }
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 240px; background: white; border-right: 1px solid #e2e8f0; padding: 24px 0; }
+        .sidebar-brand { padding: 0 20px 24px; border-bottom: 1px solid #e2e8f0; margin-bottom: 24px; }
+        .sidebar-brand h1 { font-size: 20px; font-weight: 800; color: #6366f1; }
+        .sidebar-brand p { font-size: 12px; color: #64748b; margin-top: 4px; }
+        .nav-item { padding: 12px 20px; display: flex; align-items: center; gap: 12px; color: #64748b; cursor: pointer; transition: all 0.2s; font-weight: 500; font-size: 14px; }
+        .nav-item:hover { background: #f1f5f9; color: #0f172a; }
+        .nav-item.active { background: #eef2ff; color: #6366f1; }
+        .main { margin-left: 240px; padding: 32px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 28px; font-weight: 800; }
+        .page-header p { color: #64748b; font-size: 14px; margin-top: 4px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .kpi-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+        .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .kpi-label { font-size: 13px; color: #64748b; font-weight: 500; }
+        .kpi-value { font-size: 28px; font-weight: 800; margin-top: 6px; }
+        .kpi-change { font-size: 13px; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; }
+        .kpi-change.up { background: #dcfce7; color: #166534; }
+        .kpi-change.down { background: #fee2e2; color: #991b1b; }
+        .kpi-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .kpi-icon.purple { background: #eef2ff; }
+        .kpi-icon.green { background: #dcfce7; }
+        .kpi-icon.blue { background: #dbeafe; }
+        .kpi-icon.orange { background: #fffbeb; }
+        .chart-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .chart-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+        .chart-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+        .chart-container { height: 240px; }
+        .chart-svg { width: 100%; height: 100%; }
+        .chart-grid-lines { stroke: #f1f5f9; stroke-width: 1; }
+        .chart-axis { fill: #64748b; font-size: 11px; }
+        .table-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-top: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; padding: 12px 8px; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        .product-row { display: flex; align-items: center; gap: 12px; }
+        .product-avatar { width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 12px; }
+        .rank-growth { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; }
+        .rank-growth.up { background: #dcfce7; color: #166534; }
+        .rank-growth.down { background: #fee2e2; color: #991b1b; }
+        .badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+        .badge.high { background: #fee2e2; color: #dc2626; }
+        .badge.medium { background: #fef3c7; color: #d97706; }
+        .badge.low { background: #dcfce7; color: #16a34a; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Olist</h1>
+            <p>E-Commerce Dashboard</p>
+        </div>
+        <div class="nav-item active" onclick="switchPage('overview')">
+            <span>📊</span> Overview
+        </div>
+        <div class="nav-item" onclick="switchPage('products')">
+            <span>📦</span> Products
+        </div>
+        <div class="nav-item" onclick="switchPage('customers')">
+            <span>👥</span> Customers
+        </div>
+        <div class="nav-item" onclick="switchPage('orders')">
+            <span>🛒</span> Orders
+        </div>
+    </div>
+
+    <div class="main">
+        <div id="page-content"></div>
+    </div>
+
+    <script>
+        const OlistData = {
+            totalRevenue: 15438976.43,
+            totalOrders: 99441,
+            averageOrderValue: 155.26,
+            totalCustomers: 99441,
+            categories: {
+                health_beauty: { name: 'Health & Beauty', revenue: 1668286.75, orders: 12586 },
+                computers_accessories: { name: 'Computers & Accessories', revenue: 1304288.57, orders: 9865 },
+                auto: { name: 'Auto', revenue: 925398.94, orders: 9073 },
+                bed_bath_table: { name: 'Bed Bath Table', revenue: 877498.82, orders: 7816 },
+                sports_leisure: { name: 'Sports & Leisure', revenue: 860890.87, orders: 7583 },
+                furniture_decor: { name: 'Furniture & Decor', revenue: 759516.21, orders: 6155 }
+            },
+            states: {
+                SP: { name: 'São Paulo', orders: 41746, revenue: 6318345.41 },
+                RJ: { name: 'Rio de Janeiro', orders: 12852, revenue: 2084354.72 },
+                MG: { name: 'Minas Gerais', orders: 11635, revenue: 1881620.33 },
+                RS: { name: 'Rio Grande do Sul', orders: 5466, revenue: 866234.51 },
+                PR: { name: 'Paraná', orders: 5045, revenue: 795086.25 },
+                SC: { name: 'Santa Catarina', orders: 3637, revenue: 580164.73 }
+            },
+            monthlyTrend: [
+                { month: 'Jan', orders: 800, revenue: 120000 },
+                { month: 'Feb', orders: 850, revenue: 135000 },
+                { month: 'Mar', orders: 1200, revenue: 185000 },
+                { month: 'Apr', orders: 1600, revenue: 250000 },
+                { month: 'May', orders: 1400, revenue: 220000 },
+                { month: 'Jun', orders: 1550, revenue: 240000 },
+                { month: 'Jul', orders: 1650, revenue: 255000 },
+                { month: 'Aug', orders: 1750, revenue: 270000 },
+                { month: 'Sep', orders: 1900, revenue: 290000 },
+                { month: 'Oct', orders: 2200, revenue: 340000 },
+                { month: 'Nov', orders: 2800, revenue: 430000 },
+                { month: 'Dec', orders: 2300, revenue: 350000 }
+            ]
+        };
+
+        function formatCurrency(value) {
+            return 'R$ ' + value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatNumber(value) {
+            return value.toLocaleString('pt-BR');
+        }
+
+        function renderOverview() {
+            return `
+                <div class="page-header">
+                    <h1>Overview</h1>
+                    <p>Olist e-commerce performance dashboard</p>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">Total Revenue</div>
+                                <div class="kpi-value">${formatCurrency(OlistData.totalRevenue)}</div>
+                                <div class="kpi-change up">↑ 18.5%</div>
+                            </div>
+                            <div class="kpi-icon purple">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                                    <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">Total Orders</div>
+                                <div class="kpi-value">${formatNumber(OlistData.totalOrders)}</div>
+                                <div class="kpi-change up">↑ 12.3%</div>
+                            </div>
+                            <div class="kpi-icon green">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2">
+                                    <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">Average Order Value</div>
+                                <div class="kpi-value">${formatCurrency(OlistData.averageOrderValue)}</div>
+                                <div class="kpi-change up">↑ 5.7%</div>
+                            </div>
+                            <div class="kpi-icon blue">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                                    <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">Total Customers</div>
+                                <div class="kpi-value">${formatNumber(OlistData.totalCustomers)}</div>
+                                <div class="kpi-change up">↑ 9.2%</div>
+                            </div>
+                            <div class="kpi-icon orange">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2">
+                                    <path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <h2 class="chart-title">Monthly Sales Trend</h2>
+                        <div class="chart-container">
+                            <svg class="chart-svg" viewBox="0 0 500 240">
+                                <g class="chart-grid-lines">
+                                    <line x1="50" y1="30" x2="480" y2="30"/>
+                                    <line x1="50" y1="70" x2="480" y2="70"/>
+                                    <line x1="50" y1="110" x2="480" y2="110"/>
+                                    <line x1="50" y1="150" x2="480" y2="150"/>
+                                    <line x1="50" y1="190" x2="480" y2="190"/>
+                                </g>
+                                <g class="chart-axis">
+                                    <text x="40" y="35" text-anchor="end">R$ 500K</text>
+                                    <text x="40" y="75" text-anchor="end">R$ 400K</text>
+                                    <text x="40" y="115" text-anchor="end">R$ 300K</text>
+                                    <text x="40" y="155" text-anchor="end">R$ 200K</text>
+                                    <text x="40" y="195" text-anchor="end">R$ 100K</text>
+                                    <text x="80" y="220" text-anchor="middle">Jan</text>
+                                    <text x="130" y="220" text-anchor="middle">Feb</text>
+                                    <text x="180" y="220" text-anchor="middle">Mar</text>
+                                    <text x="230" y="220" text-anchor="middle">Apr</text>
+                                    <text x="280" y="220" text-anchor="middle">May</text>
+                                    <text x="330" y="220" text-anchor="middle">Jun</text>
+                                    <text x="380" y="220" text-anchor="middle">Jul</text>
+                                    <text x="430" y="220" text-anchor="middle">Aug</text>
+                                </g>
+                                <path d="M80,170 L130,160 L180,130 L230,90 L280,105 L330,95 L380,85 L430,75" fill="none" stroke="#6366f1" stroke-width="3"/>
+                                <circle cx="80" cy="170" r="5" fill="#6366f1"/>
+                                <circle cx="130" cy="160" r="5" fill="#6366f1"/>
+                                <circle cx="180" cy="130" r="5" fill="#6366f1"/>
+                                <circle cx="230" cy="90" r="5" fill="#6366f1"/>
+                                <circle cx="280" cy="105" r="5" fill="#6366f1"/>
+                                <circle cx="330" cy="95" r="5" fill="#6366f1"/>
+                                <circle cx="380" cy="85" r="5" fill="#6366f1"/>
+                                <circle cx="430" cy="75" r="5" fill="#6366f1"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h2 class="chart-title">Top Product Categories</h2>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            ${Object.entries(OlistData.categories).slice(0, 5).map(([key, cat]) => `
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 600; font-size: 14px;">${cat.name}</div>
+                                        <div style="font-size: 12px; color: #64748b;">${formatNumber(cat.orders)} orders</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-weight: 700; color: #0f172a;">${formatCurrency(cat.revenue)}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <h2 class="chart-title">Sales by State</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>State</th>
+                                <th>Orders</th>
+                                <th>Revenue</th>
+                                <th>Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(OlistData.states).map(([code, state]) => `
+                                <tr>
+                                    <td>${state.name}</td>
+                                    <td>${formatNumber(state.orders)}</td>
+                                    <td style="font-weight: 600;">${formatCurrency(state.revenue)}</td>
+                                    <td><span class="badge low">${((state.orders / OlistData.totalOrders) * 100).toFixed(1)}%</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderProducts() {
+            return `
+                <div class="page-header">
+                    <h1>Products</h1>
+                    <p>Product category analysis</p>
+                </div>
+                <div class="table-card">
+                    <h2 class="chart-title">Category Performance</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Orders</th>
+                                <th>Revenue</th>
+                                <th>Avg. Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(OlistData.categories).map(([key, cat]) => `
+                                <tr>
+                                    <td>
+                                        <div class="product-row">
+                                            <div class="product-avatar">${cat.name.substring(0, 2).toUpperCase()}</div>
+                                            ${cat.name}
+                                        </div>
+                                    </td>
+                                    <td>${formatNumber(cat.orders)}</td>
+                                    <td style="font-weight: 600;">${formatCurrency(cat.revenue)}</td>
+                                    <td>${formatCurrency(cat.revenue / cat.orders)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderCustomers() {
+            return `
+                <div class="page-header">
+                    <h1>Customers</h1>
+                    <p>Customer distribution and state analysis</p>
+                </div>
+                <div class="table-card">
+                    <h2 class="chart-title">Top Customer States</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>State</th>
+                                <th>Customer Count</th>
+                                <th>Revenue</th>
+                                <th>Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(OlistData.states).map(([code, state]) => `
+                                <tr>
+                                    <td>${state.name}</td>
+                                    <td>${formatNumber(state.orders)}</td>
+                                    <td style="font-weight: 600;">${formatCurrency(state.revenue)}</td>
+                                    <td><span class="badge ${state.orders > 10000 ? 'high' : state.orders > 5000 ? 'medium' : 'low'}">${((state.orders / OlistData.totalOrders) * 100).toFixed(1)}%</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderOrders() {
+            return `
+                <div class="page-header">
+                    <h1>Orders</h1>
+                    <p>Order history and trends</p>
+                </div>
+                <div class="table-card">
+                    <h2 class="chart-title">Monthly Orders</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Orders</th>
+                                <th>Revenue</th>
+                                <th>AOV</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${OlistData.monthlyTrend.map(month => `
+                                <tr>
+                                    <td style="font-weight: 600;">${month.month}</td>
+                                    <td>${formatNumber(month.orders)}</td>
+                                    <td style="font-weight: 600;">${formatCurrency(month.revenue)}</td>
+                                    <td>${formatCurrency(month.revenue / month.orders)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        let currentPage = 'overview';
+
+        function switchPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach((el, i) => {
+                el.classList.toggle('active', 
+                    (page === 'overview' && i === 0) ||
+                    (page === 'products' && i === 1) ||
+                    (page === 'customers' && i === 2) ||
+                    (page === 'orders' && i === 3)
+                );
+            });
+            renderPage();
+        }
+
+        function renderPage() {
+            const content = document.getElementById('page-content');
+            switch(currentPage) {
+                case 'overview':
+                    content.innerHTML = renderOverview();
+                    break;
+                case 'products':
+                    content.innerHTML = renderProducts();
+                    break;
+                case 'customers':
+                    content.innerHTML = renderCustomers();
+                    break;
+                case 'orders':
+                    content.innerHTML = renderOrders();
+                    break;
+            }
+        }
+
+        renderPage();
+    </script>
+</body>
+</html>

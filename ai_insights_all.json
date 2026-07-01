@@ -1,0 +1,748 @@
+{
+  "2018-01": {
+    "summary": "本月经营表现强劲，GMV、订单量和用户数均实现同比超700%的增长，环比增幅也超过24%。核心品类家居生活占比20.9%，但客单价环比未同步提升，需关注增长质量。区域分布高度集中于东南部（66.9%），其他区域渗透率低，存在市场拓展机会。建议优化客单价并加强新兴市场布局。",
+    "risks": [
+      {
+        "title": "区域集中度过高",
+        "content": "东南部GMV占比66.9%，北部仅2.7%，区域发展极不均衡，过度依赖单一市场风险高。",
+        "severity": "high",
+        "key_finding": "东南部贡献超三分之二GMV，其他区域增长潜力未释放。",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "region_share"
+        ],
+        "data_type": "region_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      },
+      {
+        "title": "客单价增长滞后",
+        "content": "尽管订单量和用户数环比增长超28%，但客单价环比仅小幅变化，增长依赖用户规模扩张而非价值提升。",
+        "severity": "medium",
+        "key_finding": "订单量环比增长28.2%，但客单价未同步提升。",
+        "data_used": [
+          "order_count",
+          "user_count",
+          "avg_order_value"
+        ],
+        "metric_refs": [
+          "avg_order_value",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "avg_order_value"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "同比爆发式增长",
+        "content": "GMV同比增长739.6%，订单量增长842.5%，用户数增长871.3%，表明市场接受度大幅提升。",
+        "severity": "positive",
+        "key_finding": "GMV、订单量、用户数同比增幅均超700%。",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "家居生活品类领先",
+        "content": "家居生活品类GMV占比20.9%，为核心品类，消费电子和文娱文化紧随其后，合计占54.3%。",
+        "severity": "info",
+        "key_finding": "家居生活占比20.9%，前三品类合计超54%。",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "recommendations": [
+      "针对北部、中西部等低渗透区域，开展区域性营销活动或合作，提升市场份额。",
+      "通过捆绑销售、满减优惠等方式提升客单价，将用户增长转化为GMV质量提升。",
+      "深耕家居生活品类，拓展关联品类（如家居装饰、智能家居），巩固核心优势。"
+    ]
+  },
+  "2018-02": {
+    "summary": "2018年2月整体经营表现强劲，GMV同比增长246.2%，订单量和用户数同比增幅均超290%，显示业务规模较去年同期大幅扩张。但环比数据出现下滑，GMV、订单量、用户数分别下降10.6%、7.3%和8.2%，可能受季节性因素或市场波动影响。消费电子与家居生活为前两大品类，合计占比近40%；区域上东南部贡献65.7%的GMV，存在区域集中风险。建议短期内聚焦用户复购与区域拓展，长期需巩固核心品类优势。",
+    "risks": [
+      {
+        "title": "GMV环比显著下滑",
+        "content": "GMV环比下降10.6%，订单量与用户数同步减少，可能受春节假期消费回落或促销活动结束影响，需警惕增长动能减弱。",
+        "severity": "high",
+        "key_finding": "GMV环比下降10.6%，订单量下降7.3%，用户数下降8.2%。",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "区域集中度高",
+        "content": "东南部GMV占比高达65.7%，而北部仅2%，区域发展极不均衡，若东南部市场波动将严重影响整体业绩。",
+        "severity": "medium",
+        "key_finding": "东南部GMV占比65.7%，北部仅2%。",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "region_share"
+        ],
+        "data_type": "region_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "同比大幅增长",
+        "content": "GMV同比增长246.2%，订单量和用户数同比增幅均超290%，表明业务处于高速发展期，市场接受度显著提升。",
+        "severity": "positive",
+        "key_finding": "GMV同比增长246.2%，订单量同比增长296.6%，用户数同比增长292.6%。",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "核心品类优势明显",
+        "content": "消费电子与家居生活合计占比39.9%，是GMV的主要贡献者，可继续深耕并带动关联品类增长。",
+        "severity": "info",
+        "key_finding": "消费电子占比20.5%，家居生活占比19.4%。",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "recommendations": [
+      "加强用户留存与复购激励，应对环比下滑趋势。",
+      "拓展北部和东北部市场，降低区域集中风险。",
+      "围绕消费电子与家居生活品类进行关联营销，提升客单价。"
+    ]
+  },
+  "2018-03": {
+    "summary": "2018年3月，巴西站点GMV、订单量和用户数同比均实现超过160%的高速增长，环比也保持正增长，市场扩张势头强劲。然而，客单价环比下降8.7%，表明增长主要依赖新用户和订单量的拉动，用户消费力提升不足。品类分布中消费电子和家居生活占比近40%，区域上东南部贡献65%的GMV，集中度高。建议重点关注客单价优化和区域市场拓展，以平衡增长结构。",
+    "risks": [
+      {
+        "title": "客单价环比下降",
+        "content": "客单价从R$ 135.43降至R$ 124.89，环比下降8.7%，抵消了订单量增长的部分效果，可能影响盈利能力。",
+        "severity": "medium",
+        "key_finding": "客单价环比下降8.7%",
+        "data_used": [
+          "avg_order_value"
+        ],
+        "metric_refs": [
+          "avg_order_value",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "avg_order_value"
+        ]
+      },
+      {
+        "title": "区域集中度过高",
+        "content": "东南部GMV占比65%，北部和中西部合计仅8.1%，区域发展不均衡，过度依赖单一市场风险大。",
+        "severity": "high",
+        "key_finding": "东南部GMV占比65%",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "region_share"
+        ],
+        "data_type": "region_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      },
+      {
+        "title": "品类依赖度较高",
+        "content": "消费电子和家居生活两大品类合计占比39.1%，若市场需求波动，将显著影响整体GMV。",
+        "severity": "medium",
+        "key_finding": "消费电子与家居生活合计GMV占比39.1%",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "同比高速增长",
+        "content": "GMV、订单量、用户数同比分别增长162.8%、175.1%、175.7%，表明市场接受度大幅提升，品牌影响力增强。",
+        "severity": "positive",
+        "key_finding": "GMV同比增长162.8%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "用户增长强劲",
+        "content": "用户数环比增长8.0%，同比增长175.7%，新用户获取能力突出，为未来持续增长奠定基础。",
+        "severity": "positive",
+        "key_finding": "用户数同比增长175.7%",
+        "data_used": [
+          "user_count"
+        ],
+        "metric_refs": [
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "user_count"
+        ]
+      },
+      {
+        "title": "订单量环比增长",
+        "content": "订单量环比增长6.8%，表明近期营销活动或季节性因素有效促进了购买行为。",
+        "severity": "info",
+        "key_finding": "订单量环比增长6.8%",
+        "data_used": [
+          "order_count"
+        ],
+        "metric_refs": [
+          "order_count",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "order_count"
+        ]
+      }
+    ],
+    "recommendations": [
+      "通过组合销售或满减活动提升客单价，抵消下降趋势。",
+      "针对北部和中西部区域开展定向营销，平衡区域结构。",
+      "拓展母婴宠物、文娱文化等潜力品类，降低对头部品类的依赖。"
+    ]
+  },
+  "2018-04": {
+    "summary": "本月GMV同比增长180.1%，但环比仅增2.0%，订单量和用户数环比分别下降2.9%和2.5%，显示增长动能放缓。家居生活品类占比20.6%成为核心驱动，东南部区域贡献65%的GMV，区域集中度高。建议深挖用户复购、拓展中西部及北部市场以分散风险。",
+    "risks": [
+      {
+        "title": "订单量与用户数环比下滑",
+        "content": "订单量环比下降2.9%，用户数环比下降2.5%，表明增长动力减弱，可能受季节性因素或竞争加剧影响，需关注用户留存与复购。",
+        "severity": "medium",
+        "key_finding": "订单量与用户数环比均下降约2.5%-3%",
+        "data_used": [
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "order_count",
+          "user_count",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "区域市场过度集中",
+        "content": "东南部GMV占比65%，北部仅2.3%，区域发展极不平衡，过度依赖单一区域增加经营风险，需开拓中西部及北部市场。",
+        "severity": "medium",
+        "key_finding": "东南部贡献65%的GMV，北部仅2.3%",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "region_share"
+        ],
+        "data_type": "region_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "同比增长强劲，市场潜力大",
+        "content": "GMV、订单量、用户数同比增长均超180%，表明业务处于高速增长期，市场接受度提升，应抓住机遇扩大市场份额。",
+        "severity": "positive",
+        "key_finding": "三大核心指标同比增长均超过180%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "家居生活品类主导增长",
+        "content": "家居生活品类GMV占比20.6%，是最大品类，应作为核心品类重点运营，加大营销投入，带动关联品类销售。",
+        "severity": "info",
+        "key_finding": "家居生活品类占比20.6%，GMV最高",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "recommendations": [
+      "针对环比下滑，推出用户复购激励计划，如满减券、积分兑换，提升用户粘性。",
+      "加大中西部及北部市场推广力度，结合本地化选品与物流优化，降低区域集中风险。",
+      "围绕家居生活品类打造爆款，通过内容营销和跨品类捆绑销售，提升客单价。"
+    ]
+  },
+  "2018-05": {
+    "summary": "本月GMV同比大幅增长96.4%，订单量和用户数同步高增，但环比均小幅下滑，显示增长动能有所放缓。核心品类家居生活占比21.7%，区域上东南部贡献68.1%的GMV，市场集中度较高。建议关注环比下滑趋势，挖掘区域增长潜力，并稳固核心品类优势。",
+    "risks": [
+      {
+        "title": "环比下滑趋势",
+        "content": "GMV、订单量、用户数环比均下降约0.7%-0.9%，可能预示增长放缓或季节性波动。需警惕连续下滑风险，及时调整策略。",
+        "severity": "medium",
+        "key_finding": "GMV环比下降0.9%，订单量环比下降0.7%，用户数环比下降0.8%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 2,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "区域集中度高",
+        "content": "东南部GMV占比68.1%，北部仅1.8%，市场依赖单一区域。若该区域竞争加剧或需求波动，整体业绩易受冲击。",
+        "severity": "medium",
+        "key_finding": "东南部GMV占比68.1%，北部仅1.8%",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "region_share"
+        ],
+        "data_type": "region_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "同比增长强劲",
+        "content": "GMV同比增长96.4%，订单量增长90.3%，用户数增长92.4%，表明业务处于高速扩张期，市场认可度提升。",
+        "severity": "positive",
+        "key_finding": "GMV同比增长96.4%，订单量同比增长90.3%，用户数同比增长92.4%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 2,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "家居生活品类核心",
+        "content": "家居生活品类GMV占比21.7%，是最大品类，且高于其他品类，有望通过深耕供应链和营销进一步扩大优势。",
+        "severity": "info",
+        "key_finding": "家居生活品类GMV占比21.7%，领先其他品类",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "recommendations": [
+      "针对环比下滑，加大促销力度并优化转化漏斗，提升复购率。",
+      "拓展北部、中西部等低渗透区域，通过本地化营销和物流建设提升份额。",
+      "强化家居生活品类优势，推出新品或捆绑销售，巩固核心品类地位。"
+    ]
+  },
+  "2018-06": {
+    "summary": "6月GMV环比下降11.6%，订单量和用户数同步下滑，订单量连续4个月下降趋势需警惕。但同比增幅接近100%，表明业务仍处于高速增长通道。品类上家居生活、快消品为支柱，区域集中度较高。建议重点提升用户复购，并拓展东北部等潜力区域。",
+    "risks": [
+      {
+        "title": "GMV环比下降",
+        "content": "GMV环比下滑11.6%，主要受订单量（-9.6%）和用户数（-9.4%）同步减少影响，需排查流量来源或促销活动效果。",
+        "severity": "high",
+        "key_finding": "GMV环比下降11.6%，订单量环比下降9.6%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "订单量连续4个月下滑",
+        "content": "订单量连续4个月累计下降12.9%，反映用户购买频次或新客获取可能持续疲软，需关注复购率及拉新效率。",
+        "severity": "high",
+        "key_finding": "订单量连续4个月下降，累计下降12.9%",
+        "data_used": [
+          "order_count"
+        ],
+        "metric_refs": [
+          "order_count",
+          "mom_change"
+        ],
+        "data_type": "trend_months",
+        "trend_months_count": 4,
+        "data_fields": [
+          "order_count"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "同比强劲增长",
+        "content": "GMV同比增长98.1%，订单量增长94.5%，用户数增长97.0%，表明业务整体处于高速扩张期，市场接受度显著提升。",
+        "severity": "positive",
+        "key_finding": "GMV同比增长98.1%，订单量同比增长94.5%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "家居生活品类主导",
+        "content": "家居生活品类GMV占比22.9%，为核心品类，可进一步深挖该品类需求，通过关联推荐提升连带销售。",
+        "severity": "info",
+        "key_finding": "家居生活品类GMV占比22.9%",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "recommendations": [
+      "针对订单量连续下滑，建议推出会员复购优惠或积分活动，提升用户粘性。",
+      "家居生活品类占比高，可增加该品类SKU并优化推荐算法，提升客单价。",
+      "东北部及中西部区域占比偏低，可尝试区域定向促销或物流补贴，拓展市场。"
+    ]
+  },
+  "2018-07": {
+    "summary": "本月GMV同比增长81.2%，环比增长1.7%，订单量和用户数均实现同比大幅增长，整体经营态势良好。家居生活品类以22%的GMV占比成为核心增长引擎，东南部区域贡献62%的GMV，区域集中度高。尽管客单价环比微降，但同比提升13.9%，表明用户价值在增长。建议继续强化家居生活品类优势，同时拓展东北部等潜力区域。",
+    "risks": [],
+    "opportunities": [
+      {
+        "title": "核心品类表现强劲",
+        "content": "家居生活品类GMV占比22%，是最大品类，消费电子和快消品紧随其后，三大品类合计占比超53%，构成稳定的增长基础。",
+        "severity": "positive",
+        "key_finding": "家居生活品类GMV占比22%，为核心品类",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      },
+      {
+        "title": "同比大幅增长",
+        "content": "GMV同比增长81.2%，订单量增长59.1%，用户数增长60.4%，三项核心指标均实现高速增长，显示业务扩张势头强劲。",
+        "severity": "positive",
+        "key_finding": "GMV、订单量、用户数同比分别增长81.2%、59.1%、60.4%",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      }
+    ],
+    "recommendations": [
+      "加大家居生活品类投入，通过跨品类捆绑促销提升连带率。",
+      "针对东北部等低渗透区域开展本地化营销活动，提升区域覆盖。",
+      "优化客单价结构，通过组合推荐和会员权益提升用户单次消费金额。"
+    ]
+  },
+  "2018-08": {
+    "summary": "本月GMV同比增长52.7%，用户数和订单量同步高增，显示业务处于快速扩张期。但客单价环比下降5.6%，导致GMV环比微降2.7%，需警惕低价促销或用户结构变化。家居生活为第一大品类，东南部贡献超七成营收，区域集中度高。建议优化客单价策略，并拓展中西部和北部市场。",
+    "risks": [
+      {
+        "title": "客单价环比下降",
+        "content": "客单价环比下降5.6%，虽然订单量增长3.1%，但未能弥补客单价下滑对GMV的负面影响，导致GMV环比下降2.7%。",
+        "severity": "medium",
+        "key_finding": "客单价下降5.6%抵消了订单量增长，GMV环比下滑。",
+        "data_used": [
+          "avg_order_value",
+          "order_count",
+          "gmv"
+        ],
+        "metric_refs": [
+          "avg_order_value",
+          "order_count",
+          "gmv",
+          "mom_change"
+        ],
+        "data_type": "mom_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "avg_order_value"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "GMV同比增长强劲",
+        "content": "GMV同比增长52.7%，订单量和用户数分别增长51.5%和53.4%，表明业务处于高速增长期，用户获取和转化效率显著提升。",
+        "severity": "positive",
+        "key_finding": "GMV、订单量、用户数同比均增长超50%，业务高速扩张。",
+        "data_used": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ],
+        "metric_refs": [
+          "gmv",
+          "order_count",
+          "user_count",
+          "yoy_change"
+        ],
+        "data_type": "yoy_compare",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "order_count",
+          "user_count"
+        ]
+      },
+      {
+        "title": "家居生活品类主导",
+        "content": "家居生活品类GMV占比22.1%，是最大品类，且同比增长可能也较快，是核心增长引擎，建议持续投入资源。",
+        "severity": "info",
+        "key_finding": "家居生活占比22.1%，为GMV贡献最大品类。",
+        "data_used": [
+          "gmv",
+          "percentage"
+        ],
+        "metric_refs": [
+          "category_share"
+        ],
+        "data_type": "category_distribution",
+        "trend_months_count": 0,
+        "data_fields": [
+          "gmv",
+          "percentage"
+        ]
+      }
+    ],
+    "recommendations": [
+      "分析客单价下降原因，是否因促销或低价品热销，优化定价策略。",
+      "加强家居生活品类运营，通过交叉销售提升连带率。",
+      "针对东南部外区域制定营销活动，平衡区域分布。"
+    ]
+  }
+}

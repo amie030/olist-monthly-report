@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI E-commerce Decision Copilot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/recharts@2.10.3/umd/Recharts.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+        .card-hover { transition: all 0.2s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        const { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } = Recharts;
+
+        const mockKPIs = {
+            gmv: { value: 1250000, change: -8.5, trend: 'down' },
+            orderCount: { value: 8500, change: -5.2, trend: 'down' },
+            conversionRate: { value: 3.8, change: 0.2, trend: 'up' },
+            activeUsers: { value: 12000, change: 2.1, trend: 'up' },
+        };
+
+        const mockInsights = [
+            { id: '1', title: '本周GMV下降8.5%', content: '本周GMV下降8.5%，主要原因是华东地区订单下降15%。耳机类商品（AirPods Pro）预计4天后缺货。建议增加库存并提高华东地区广告投放。', severity: 'high' },
+            { id: '2', title: '转化率略有提升', content: '本周转化率从3.6%提升至3.8%，主要得益于周末促销活动。建议保持当前促销策略，并考虑延长活动期限。', severity: 'medium' },
+        ];
+
+        const mockRisks = [
+            { id: '1', type: 'inventory', title: '库存风险预警', description: 'AirPods Pro 库存仅剩50件，预计4天后缺货', severity: 'high' },
+            { id: '2', type: 'conversion', title: '转化率异常', description: '华东地区转化率本周下降12%，需关注', severity: 'medium' },
+            { id: '3', type: 'churn', title: '用户流失预警', description: '高价值用户中有23人30天未活跃', severity: 'medium' },
+        ];
+
+        const mockTrends = Array.from({ length: 7 }, (_, i) => {
+            const date = new Date();
+            date.setDate(date.getDate() - (6 - i));
+            return {
+                date: `${date.getMonth() + 1}/${date.getDate()}`,
+                sales: Math.round(800 + Math.random() * 300 + i * 20),
+                gmv: Math.round((800 + Math.random() * 300 + i * 20) * 150),
+            };
+        });
+
+        const mockTopProducts = [
+            { id: 1, name: 'AirPods Pro', category: '耳机', sales: 1250, revenue: 374950, growth: 15.2 },
+            { id: 2, name: 'iPhone 15 Pro', category: '手机', sales: 890, revenue: 8900000, growth: 8.5 },
+            { id: 3, name: 'MacBook Air', category: '电脑', sales: 456, revenue: 3420000, growth: 12.3 },
+            { id: 4, name: 'Apple Watch', category: '手表', sales: 678, revenue: 2373000, growth: -3.2 },
+            { id: 5, name: 'iPad Pro', category: '平板', sales: 534, revenue: 4272000, growth: 5.8 },
+        ];
+
+        const formatCurrency = (num) => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', minimumFractionDigits: 0 }).format(num);
+        const formatNumber = (num) => new Intl.NumberFormat('zh-CN').format(num);
+        const formatPercent = (num) => `${num > 0 ? '+' : ''}${num.toFixed(1)}%`;
+
+        const TrendingUp = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+        );
+        const TrendingDown = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+            </svg>
+        );
+        const DollarSign = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+        const ShoppingCart = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+        );
+        const Activity = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        );
+        const Users = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+        );
+        const AlertTriangle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+        );
+
+        const Badge = ({ children, variant = 'default' }) => {
+            const variantClasses = {
+                default: 'bg-indigo-100 text-indigo-700',
+                success: 'bg-green-100 text-green-700',
+                warning: 'bg-amber-100 text-amber-700',
+                destructive: 'bg-red-100 text-red-700',
+            };
+            
+            return (
+                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${variantClasses[variant]}`}>
+                    {children}
+                </span>
+            );
+        };
+
+        const KPICard = ({ title, value, change, trend, icon: Icon, format = 'number' }) => {
+            const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : null;
+            const trendColor = trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : 'text-gray-600';
+            
+            const formattedValue = format === 'currency' ? formatCurrency(value) : format === 'percent' ? `${value.toFixed(1)}%` : formatNumber(value);
+            
+            return (
+                <div className="bg-white rounded-xl border border-gray-200 p-6 card-hover">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="p-2 bg-indigo-50 rounded-lg">
+                            <Icon className="w-5 h-5 text-indigo-600" />
+                        </div>
+                        <div className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
+                            {TrendIcon && <TrendIcon className="w-4 h-4" />}
+                            <span>{formatPercent(change)}</span>
+                        </div>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-500">{title}</p>
+                        <p className="text-2xl font-bold text-gray-900">{formattedValue}</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const DashboardPage = () => (
+            <div className="space-y-6 fade-in">
+                <div>
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">经营驾驶舱</h1>
+                    <p className="text-gray-500">实时掌握店铺经营状况，AI智能分析风险与机会</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <KPICard title="本周GMV" value={mockKPIs.gmv.value} change={mockKPIs.gmv.change} trend={mockKPIs.gmv.trend} icon={DollarSign} format="currency" />
+                    <KPICard title="订单量" value={mockKPIs.orderCount.value} change={mockKPIs.orderCount.change} trend={mockKPIs.orderCount.trend} icon={ShoppingCart} />
+                    <KPICard title="转化率" value={mockKPIs.conversionRate.value} change={mockKPIs.conversionRate.change} trend={mockKPIs.conversionRate.trend} icon={Activity} format="percent" />
+                    <KPICard title="活跃用户" value={mockKPIs.activeUsers.value} change={mockKPIs.activeUsers.change} trend={mockKPIs.activeUsers.trend} icon={Users} />
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 space-y-4">
+                        <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                            <div className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse" />
+                            AI 经营洞察
+                        </h2>
+                        {mockInsights.map(insight => (
+                            <div key={insight.id} className={`p-6 rounded-xl border-l-4 ${insight.severity === 'high' ? 'bg-red-50 border-red-500' : 'bg-amber-50 border-amber-500'}`}>
+                                <div className="flex items-start justify-between mb-2">
+                                    <h4 className="font-semibold text-gray-900">{insight.title}</h4>
+                                    <Badge variant={insight.severity === 'high' ? 'destructive' : 'warning'}>
+                                        {insight.severity === 'high' ? '紧急' : '重要'}
+                                    </Badge>
+                                </div>
+                                <p className="text-gray-600 leading-relaxed">{insight.content}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="space-y-4">
+                        <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                            <AlertTriangle className="w-5 h-5 text-amber-500" />
+                            风险预警
+                        </h2>
+                        <div className="space-y-3">
+                            {mockRisks.map(risk => (
+                                <div key={risk.id} className={`p-4 rounded-xl border ${risk.severity === 'high' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>
+                                    <div className="flex items-start gap-2">
+                                        <AlertTriangle className={`w-4 h-4 mt-0.5 flex-shrink-0 ${risk.severity === 'high' ? 'text-red-500' : 'text-amber-500'}`} />
+                                        <div>
+                                            <p className="font-medium text-sm text-gray-900">{risk.title}</p>
+                                            <p className="text-xs text-gray-600 mt-1">{risk.description}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-white rounded-xl border border-gray-200 p-6">
+                        <h2 className="text-xl font-semibold text-gray-900 mb-4">近7天销售趋势</h2>
+                        <div className="h-64">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart data={mockTrends}>
+                                    <defs>
+                                        <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                                    <XAxis dataKey="date" stroke="#9ca3af" fontSize={12} />
+                                    <YAxis stroke="#9ca3af" fontSize={12} />
+                                    <Tooltip
+                                        contentStyle={{ backgroundColor: 'white', border: '1px solid #e5e7eb', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                                    />
+                                    <Area type="monotone" dataKey="sales" stroke="#6366f1" strokeWidth={2} fill="url(#colorSales)" name="销量" />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl border border-gray-200 p-6">
+                        <h2 className="text-xl font-semibold text-gray-900 mb-4">热销商品排行</h2>
+                        <div className="space-y-3">
+                            {mockTopProducts.map((product, index) => (
+                                <div key={product.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <div className="flex items-center gap-3">
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${index === 0 ? 'bg-amber-100 text-amber-700' : index === 1 ? 'bg-gray-200 text-gray-700' : index === 2 ? 'bg-orange-100 text-orange-700' : 'bg-gray-50 text-gray-600'}`}>
+                                            {index + 1}
+                                        </div>
+                                        <div>
+                                            <p className="font-medium text-gray-900">{product.name}</p>
+                                            <p className="text-xs text-gray-500">{product.category}</p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="font-medium text-gray-900">{formatCurrency(product.revenue)}</p>
+                                        <p className={`text-xs ${product.growth > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                            {product.growth > 0 ? '+' : ''}{product.growth}%
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const App = () => {
+            const [activePage, setActivePage] = useState('dashboard');
+
+            const navItems = [
+                { id: 'dashboard', label: '经营驾驶舱' },
+                { id: 'forecast', label: 'AI销量预测' },
+                { id: 'replenishment', label: '智能补货' },
+                { id: 'users', label: '用户运营' },
+                { id: 'report', label: 'AI经营周报' },
+            ];
+
+            const renderPage = () => {
+                if (activePage === 'dashboard') {
+                    return <DashboardPage />;
+                }
+                return (
+                    <div className="fade-in">
+                        <h1 className="text-3xl font-bold text-gray-900 mb-2">{navItems.find(n => n.id === activePage)?.label}</h1>
+                        <p className="text-gray-500 mb-8">该页面功能完整实现中，请访问"经营驾驶舱"查看演示效果</p>
+                        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
+                            <div className="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <TrendingUp className="w-12 h-12 text-indigo-600" />
+                            </div>
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">功能预览</h3>
+                            <p className="text-gray-500">完整项目包含前端React应用和后端FastAPI服务，需要Node.js和Python环境运行</p>
+                            <div className="mt-6">
+                                <a href="https://nodejs.org/" target="_blank" className="inline-block px-4 py-2 bg-gray-800 text-white rounded-lg mr-2 hover:bg-gray-700">
+                                    下载Node.js
+                                </a>
+                                <a href="https://www.python.org/" target="_blank" className="inline-block px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                                    下载Python
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <div className="flex h-screen">
+                        <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
+                            <div className="p-6 border-b border-gray-200">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                                        <span className="text-white font-bold text-lg">AI</span>
+                                    </div>
+                                    <div>
+                                        <h1 className="font-semibold text-gray-900">AI决策助手</h1>
+                                        <p className="text-xs text-gray-500">E-commerce Copilot</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <nav className="flex-1 p-4 space-y-1">
+                                {navItems.map(item => (
+                                    <button
+                                        key={item.id}
+                                        onClick={() => setActivePage(item.id)}
+                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-left ${
+                                            activePage === item.id
+                                                ? 'bg-indigo-50 text-indigo-700 font-medium'
+                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                        }`}
+                                    >
+                                        <span>{item.label}</span>
+                                    </button>
+                                ))}
+                            </nav>
+
+                            <div className="p-4 border-t border-gray-200">
+                                <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 text-white">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <span className="font-medium">AI Copilot</span>
+                                    </div>
+                                    <p className="text-xs text-indigo-100 mb-3">
+                                        随时为您解答经营问题
+                                    </p>
+                                </div>
+                            </div>
+                        </aside>
+
+                        <main className="flex-1 overflow-auto">
+                            <div className="p-8">
+                                {renderPage()}
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

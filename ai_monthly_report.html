@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI电商经营月报</title>
+    <script src="real_data.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; line-height: 1.6; }
+        .header { background: linear-gradient(135deg, #635bff 0%, #8b5cf6 100%); color: white; padding: 2rem; border-radius: 0 0 24px 24px; margin-bottom: 2rem; }
+        .header-content { max-width: 1400px; margin: 0 auto; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .header p { opacity: 0.9; font-size: 1rem; }
+        .month-selector { display: flex; align-items: center; gap: 0.5rem; }
+        .month-selector label { font-size: 0.875rem; opacity: 0.9; }
+        .month-selector select { padding: 0.5rem 1rem; border: none; border-radius: 8px; font-size: 0.875rem; font-weight: 500; background: rgba(255,255,255,0.2); color: white; cursor: pointer; outline: none; }
+        .month-selector select option { background: #4338ca; color: white; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 1rem; }
+        .main-layout {
+            display: flex;
+            gap: 1.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .chat-sidebar {
+            width: 380px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 1rem;
+            align-self: flex-start;
+            height: calc(100vh - 2rem);
+            display: flex;
+            flex-direction: column;
+        }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .kpi-card { background: #ffffff; border-radius: 12px; padding: 1.5rem; border: 1px solid #e5e7eb; }
+        .kpi-header { margin-bottom: 0.75rem; }
+        .kpi-title { color: #6b7280; font-size: 0.875rem; font-weight: 500; letter-spacing: 0.01em; }
+        .kpi-value { font-size: 2.5rem; font-weight: 700; color: #111827; line-height: 1.2; margin-bottom: 0.75rem; }
+        .kpi-value span { font-size: 0.875rem; font-weight: 500; color: #9ca3af; margin-left: 0.25rem; }
+        .kpi-change { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.25rem; }
+        .kpi-change span { font-weight: 600; }
+        .kpi-change span.positive { color: #059669; }
+        .kpi-change span.negative { color: #dc2626; }
+        
+        .ai-insights-card { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1px solid #e2e8f0; }
+        .ai-badge { display: inline-flex; align-items: center; gap: 0.25rem; background: linear-gradient(135deg, #635bff 0%, #8b5cf6 100%); color: white; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.5rem; border-radius: 6px; margin-right: 0.5rem; }
+        .ai-summary { background: #ffffff; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; font-size: 0.9375rem; line-height: 1.7; color: #374151; border: 1px solid #e5e7eb; }
+        .ai-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .ai-tab { padding: 0.625rem 1rem; border: none; border-radius: 8px; background: #ffffff; color: #64748b; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: 1px solid #e5e7eb; }
+        .ai-tab.active { background: #635bff; color: white; border-color: #635bff; }
+        .ai-tab:hover:not(.active) { background: #f1f5f9; border-color: #cbd5e1; }
+        .ai-content { background: #ffffff; border-radius: 12px; padding: 1rem; border: 1px solid #e5e7eb; }
+        .ai-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; background: #f8fafc; }
+        .ai-item:last-child { margin-bottom: 0; }
+        .ai-item-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+        .ai-item-icon.risk-high { background: #fee2e2; color: #dc2626; }
+        .ai-item-icon.risk-medium { background: #fef3c7; color: #d97706; }
+        .ai-item-icon.risk-low { background: #e0e7ff; color: #6366f1; }
+        .ai-item-icon.positive { background: #d1fae5; color: #059669; }
+        .ai-item-icon.info { background: #dbeafe; color: #2563eb; }
+        .ai-item-content { flex: 1; }
+        .ai-item-title { font-weight: 600; color: #1e293b; font-size: 0.875rem; margin-bottom: 0.25rem; }
+        .ai-item-text { font-size: 0.8125rem; color: #64748b; line-height: 1.5; }
+        .ai-recommendation { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; background: linear-gradient(135deg, rgba(99, 91, 255, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); border: 1px solid rgba(99, 91, 255, 0.1); }
+        .ai-recommendation:last-child { margin-bottom: 0; }
+        .ai-recommendation-icon { color: #635bff; font-size: 1rem; flex-shrink: 0; }
+        .ai-recommendation-text { font-size: 0.875rem; color: #374151; line-height: 1.5; }
+        
+        .ai-trust-info { display: flex; gap: 0.5rem; align-items: center; }
+        .trust-badge { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; padding: 0.25rem 0.5rem; background: #ecfdf5; color: #059669; border-radius: 4px; border: 1px solid #a7f3d0; }
+        .ai-item-detail { margin-top: 0.5rem; }
+        .ai-key-finding { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.75rem; background: linear-gradient(135deg, rgba(99, 91, 255, 0.05) 0%, rgba(139, 92, 246, 0.03) 100%); border-left: 3px solid #635bff; border-radius: 0 6px 6px 0; font-size: 0.8125rem; color: #4b5563; margin-bottom: 0.5rem; }
+        .ai-key-finding-label { font-weight: 600; color: #635bff; flex-shrink: 0; }
+        .ai-evidence-toggle { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: #635bff; cursor: pointer; padding: 0.25rem 0.5rem; border: 1px solid #c7d2fe; border-radius: 4px; background: #f5f3ff; user-select: none; }
+        .ai-evidence-toggle:hover { background: #ede9fe; }
+        .ai-evidence-toggle.expanded { background: #ede9fe; }
+        .ai-evidence-toggle::before { content: '▶'; font-size: 0.625rem; transition: transform 0.2s; }
+        .ai-evidence-toggle.expanded::before { transform: rotate(90deg); }
+        .ai-evidence-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .ai-evidence-content.expanded { max-height: 800px; }
+        .ai-evidence-inner { padding: 0.75rem; background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 6px; margin-top: 0.5rem; }
+        .ai-evidence-section { margin-bottom: 0.75rem; }
+        .ai-evidence-section:last-child { margin-bottom: 0; }
+        .ai-evidence-title { font-size: 0.75rem; font-weight: 600; color: #475569; margin-bottom: 0.375rem; }
+        .ai-metric-chip { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; padding: 0.25rem 0.5rem; background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 4px; margin: 0.125rem; cursor: pointer; }
+        .ai-metric-chip:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .ai-metric-detail { display: none; margin-top: 0.5rem; padding: 0.625rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.75rem; }
+        .ai-metric-detail.expanded { display: block; }
+        .ai-metric-detail-row { display: flex; padding: 0.25rem 0; border-bottom: 1px dashed #f1f5f9; }
+        .ai-metric-detail-row:last-child { border-bottom: none; }
+        .ai-metric-detail-label { font-weight: 600; color: #64748b; min-width: 80px; }
+        .ai-metric-detail-value { color: #1e293b; flex: 1; }
+        .ai-data-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        .ai-data-btn { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; padding: 0.375rem 0.75rem; background: #ffffff; color: #475569; border: 1px solid #e2e8f0; border-radius: 4px; cursor: pointer; }
+        .ai-data-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .ai-data-preview { max-height: 200px; overflow: auto; margin-top: 0.5rem; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 0.75rem; }
+        .ai-data-preview table { width: 100%; border-collapse: collapse; }
+        .ai-data-preview th { background: #f8fafc; padding: 0.5rem; text-align: left; font-weight: 600; color: #475569; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; }
+        .ai-data-preview td { padding: 0.5rem; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+        .ai-data-preview tr:hover { background: #f8fafc; }
+        
+        .chart-card { background: #ffffff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); margin-bottom: 2rem; }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .chart-title { font-size: 1.125rem; font-weight: 600; }
+        .chart-tabs { display: flex; gap: 0.5rem; }
+        .chart-tab { padding: 0.5rem 1rem; border: none; border-radius: 8px; background: transparent; color: #64748b; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+        .chart-tab.active { background: #635bff; color: white; }
+        .chart-tab:hover:not(.active) { background: rgba(99, 91, 255, 0.1); color: #635bff; }
+        .chart-container { position: relative; height: 300px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .footer { text-align: center; padding: 2rem; color: #64748b; font-size: 0.875rem; }
+        
+        .chat-section { margin-bottom: 0; height: 100%; }
+        .chat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+        .chat-header { margin-bottom: 0.75rem; flex-shrink: 0; }
+        .chat-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+        .chat-icon { font-size: 1.25rem; }
+        .chat-title { font-size: 1rem; font-weight: 700; color: #111827; }
+        .chat-status {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
+            margin-left: auto;
+        }
+        .chat-status.connected { background: #d1fae5; color: #065f46; }
+        .chat-status.disconnected { background: #fee2e2; color: #991b1b; }
+        .chat-subtitle { font-size: 0.75rem; color: #6b7280; margin-left: 1.75rem; }
+        
+        .chat-messages {
+            flex: 1;
+            min-height: 200px;
+            overflow-y: auto;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .chat-message {
+            display: flex;
+            gap: 0.5rem;
+            max-width: 90%;
+        }
+        .chat-message.user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .message-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .message-avatar.ai { background: #635bff; color: white; }
+        .message-avatar.user { background: #e5e7eb; color: #374151; }
+        .message-content { display: flex; flex-direction: column; gap: 0.25rem; }
+        .message-bubble {
+            padding: 0.6rem 0.75rem;
+            border-radius: 10px;
+            line-height: 1.5;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            text-align: left;
+        }
+        .ai-message .message-bubble {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-top-left-radius: 3px;
+        }
+        .user-message .message-bubble {
+            background: #635bff;
+            color: white;
+            border-top-right-radius: 3px;
+        }
+        .message-loading {
+            display: flex;
+            gap: 0.2rem;
+            padding: 0.25rem 0;
+        }
+        .message-loading span {
+            width: 6px;
+            height: 6px;
+            background: #9ca3af;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .message-loading span:nth-child(1) { animation-delay: -0.32s; }
+        .message-loading span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .chat-quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.75rem;
+            flex-shrink: 0;
+        }
+        .quick-question-btn {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.7rem;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 999px;
+            cursor: pointer;
+            color: #374151;
+            transition: all 0.2s;
+        }
+        .quick-question-btn:hover {
+            background: #f3f4f6;
+            border-color: #635bff;
+            color: #635bff;
+        }
+        
+        .chat-input-area {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .chat-input:focus { border-color: #635bff; }
+        .chat-send-btn {
+            padding: 0.6rem 1rem;
+            background: #635bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .chat-send-btn:hover { background: #4f46e5; }
+        .chat-send-btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+        
+        .bar-chart-container { padding: 1rem 0; display: flex; flex-direction: column; gap: 0.75rem; }
+        .bar-item { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; position: relative; }
+        .bar-item:hover .bar-fill { filter: brightness(1.1); }
+        .bar-label { width: 90px; font-size: 0.875rem; color: #374151; flex-shrink: 0; font-weight: 500; }
+        .bar-wrapper { flex: 1; display: flex; align-items: center; gap: 0.75rem; }
+        .bar-container { flex: 1; height: 28px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 6px; transition: width 0.3s ease; position: relative; }
+        .bar-percent { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 600; }
+        .bar-value { width: 90px; text-align: right; font-size: 0.875rem; font-weight: 600; color: #1e293b; flex-shrink: 0; }
+        
+        .drill-arrow { display: inline-block; margin-left: 4px; font-size: 10px; color: #94a3b8; transition: transform 0.2s ease; }
+        .bar-item.expanded .drill-arrow { transform: rotate(90deg); }
+        .drill-container { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; margin-left: 20px; padding-left: 60px; border-left: 2px solid #e2e8f0; background: #fafbfc; margin-top: 0.25rem; margin-bottom: 0.5rem; }
+        .drill-container.expanded { max-height: 600px; padding: 1rem 0 1rem 60px; }
+        .drill-chart { display: flex; flex-direction: column; gap: 0.5rem; }
+        .drill-bar-item { display: flex; align-items: center; gap: 0.5rem; }
+        .drill-bar-label { width: 80px; font-size: 0.75rem; color: #64748b; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .drill-bar-wrapper { flex: 1; display: flex; align-items: center; gap: 0.5rem; }
+        .drill-bar-container { flex: 1; height: 20px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .drill-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #9333ea 0%, #635bff 100%); transition: width 0.3s ease; position: relative; }
+        .drill-bar-percent { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: 600; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .drill-bar-value { width: 65px; text-align: right; font-size: 0.75rem; font-weight: 500; color: #1e293b; flex-shrink: 0; }
+        .drill-bar-small-percent { font-size: 0.625rem; color: #94a3b8; min-width: 35px; text-align: right; flex-shrink: 0; }
+        
+        @media (max-width: 768px) { 
+            .header { padding: 1.5rem; } 
+            .header h1 { font-size: 1.25rem; } 
+            .kpi-value { font-size: 1.5rem; } 
+            .grid-2 { grid-template-columns: 1fr; } 
+            .bar-label { width: 60px; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="header-top">
+                <div>
+                    <h1>AI电商经营月报</h1>
+                    <p id="reportDate">2018年8月 | 数据更新时间：2018-09-01 00:00</p>
+                </div>
+                <div class="month-selector">
+                    <label>选择月份：</label>
+                    <select id="monthSelect" onchange="switchMonth(this.value)">
+                        <option value="2018-08">2018年8月</option>
+                        <option value="2018-07">2018年7月</option>
+                        <option value="2018-06">2018年6月</option>
+                        <option value="2018-05">2018年5月</option>
+                        <option value="2018-04">2018年4月</option>
+                        <option value="2018-03">2018年3月</option>
+                        <option value="2018-02">2018年2月</option>
+                        <option value="2018-01">2018年1月</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-layout">
+        <div class="main-content">
+            <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header"><span class="kpi-title">GMV</span></div>
+                <div class="kpi-value" id="gmvValue">--</div>
+                <div class="kpi-change" id="gmvMom">环比：<span>--</span></div>
+                <div class="kpi-change" id="gmvYoy">同比：<span>--</span></div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header"><span class="kpi-title">订单量</span></div>
+                <div class="kpi-value" id="ordersValue">--<span>单</span></div>
+                <div class="kpi-change" id="ordersMom">环比：<span>--</span></div>
+                <div class="kpi-change" id="ordersYoy">同比：<span>--</span></div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header"><span class="kpi-title">购买用户数</span></div>
+                <div class="kpi-value" id="usersValue">--<span>人</span></div>
+                <div class="kpi-change" id="usersMom">环比：<span>--</span></div>
+                <div class="kpi-change" id="usersYoy">同比：<span>--</span></div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header"><span class="kpi-title">客单价</span></div>
+                <div class="kpi-value" id="avgOrderValue">--</div>
+                <div class="kpi-change" id="avgOrderMom">环比：<span>--</span></div>
+                <div class="kpi-change" id="avgOrderYoy">同比：<span>--</span></div>
+            </div>
+        </div>
+        
+        <div class="chart-card ai-insights-card">
+            <div class="chart-header">
+                <span class="chart-title">
+                    <span class="ai-badge">🤖 AI</span>
+                    经营洞察
+                </span>
+                <div class="ai-trust-info">
+                    <span class="trust-badge" title="所有结论均基于Python统计检测 + DeepSeek LLM解读">✓ 可追溯</span>
+                </div>
+            </div>
+            <div class="ai-summary" id="aiSummary">
+                正在加载AI洞察...
+            </div>
+            <div class="ai-tabs">
+                <button class="ai-tab active" onclick="switchAiTab('risks')">⚠️ 风险预警</button>
+                <button class="ai-tab" onclick="switchAiTab('opportunities')">✨ 亮点发现</button>
+                <button class="ai-tab" onclick="switchAiTab('recommendations')">💡 建议措施</button>
+            </div>
+            <div class="ai-content" id="aiContent">
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <span class="chart-title">月度趋势</span>
+                <div class="chart-tabs">
+                    <button class="chart-tab active" onclick="switchTab('gmv')">GMV</button>
+                    <button class="chart-tab" onclick="switchTab('orders')">订单量</button>
+                    <button class="chart-tab" onclick="switchTab('users')">用户数</button>
+                    <button class="chart-tab" onclick="switchTab('avg_order')">客单价</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <svg width="100%" height="100%" viewBox="0 0 750 280" preserveAspectRatio="xMidYMid meet">
+                    <g transform="translate(60, 35)">
+                        <defs>
+                            <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="rgba(99, 91, 255, 0.3)"/>
+                                <stop offset="100%" stop-color="rgba(99, 91, 255, 0)"/>
+                            </linearGradient>
+                        </defs>
+                        <g id="yAxisLabels"></g>
+                        <line x1="0" y1="0" x2="0" y2="210" stroke="#e2e8f0" stroke-width="1"/>
+                        <line x1="0" y1="210" x2="690" y2="210" stroke="#e2e8f0" stroke-width="1"/>
+                        <line x1="0" y1="52.5" x2="690" y2="52.5" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4"/>
+                        <line x1="0" y1="105" x2="690" y2="105" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4"/>
+                        <line x1="0" y1="157.5" x2="690" y2="157.5" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4"/>
+                        <text x="-40" y="-10" text-anchor="middle" fill="#64748b" font-size="11" font-weight="500">数值</text>
+                        <g>
+                            <text x="50" y="230" text-anchor="middle" fill="#64748b" font-size="11">1月</text>
+                            <text x="150" y="230" text-anchor="middle" fill="#64748b" font-size="11">2月</text>
+                            <text x="250" y="230" text-anchor="middle" fill="#64748b" font-size="11">3月</text>
+                            <text x="350" y="230" text-anchor="middle" fill="#64748b" font-size="11">4月</text>
+                            <text x="450" y="230" text-anchor="middle" fill="#64748b" font-size="11">5月</text>
+                            <text x="550" y="230" text-anchor="middle" fill="#64748b" font-size="11">6月</text>
+                            <text x="650" y="230" text-anchor="middle" fill="#64748b" font-size="11">7月</text>
+                            <text x="750" y="230" text-anchor="middle" fill="#64748b" font-size="11">8月</text>
+                        </g>
+                        <g>
+                            <path id="trendArea" fill="url(#areaGradient)" opacity="0.6"/>
+                            <path id="trendLine" fill="none" stroke="#635bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                        <g id="dataLabels"></g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+        
+        <div class="grid-2">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">品类GMV分布</span>
+                </div>
+                <div class="bar-chart-container" id="categoryChart"></div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">区域GMV分布</span>
+                </div>
+                <div class="bar-chart-container" id="regionChart"></div>
+            </div>
+        </div>
+        </div>
+        
+        <div class="chat-sidebar">
+            <div class="chat-section">
+                <div class="chat-card">
+                    <div class="chat-header">
+                        <div class="chat-title-row">
+                            <span class="chat-icon">💬</span>
+                            <span class="chat-title">AI智能问答</span>
+                            <span class="chat-status" id="chatStatus">检查后端连接...</span>
+                        </div>
+                        <div class="chat-subtitle">基于2017-2018年Olist巴西电商数据</div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message ai-message">
+                            <div class="message-avatar ai">AI</div>
+                            <div class="message-content">
+                                <div class="message-bubble">您好！我是您的电商数据分析师。我可以帮您分析GMV趋势、品类表现、区域分布等问题。</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-quick-questions" id="chatQuickQuestions">
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" class="chat-input" placeholder="输入问题..." onkeypress="handleChatInputKeyPress(event)">
+                        <button class="chat-send-btn" onclick="sendMessage()">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>数据来源：Olist电商数据集 | 统计周期：2018年1月-8月 | 条件过滤：order_status='delivered'</p>
+    </div>
+    
+    <script>
+        const unifiedColors = ['#635bff', '#7c3aed', '#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe', '#ede9fe', '#e0e7ff'];
+        let currentMonth = '2018-08';
+        
+        function getBrightness(color) {
+            const hex = color.replace('#', '');
+            const r = parseInt(hex.slice(0, 2), 16);
+            const g = parseInt(hex.slice(2, 4), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+            return (r * 299 + g * 587 + b * 114) / 1000;
+        }
+        
+        function formatCurrency(value) {
+            if (value >= 1000000) {
+                return 'R$ ' + (value / 1000000).toFixed(1) + 'M';
+            } else if (value >= 1000) {
+                return 'R$ ' + (value / 1000).toFixed(1) + 'K';
+            }
+            return 'R$ ' + value.toFixed(1);
+        }
+        
+        function formatNumber(value) {
+            return value.toLocaleString();
+        }
+        
+        function getMonthData(month) {
+            const months2018 = window.realData.months_2018;
+            const months2017 = window.realData.months_2017;
+            
+            const monthIdx = months2018.findIndex(m => m.month === month);
+            if (monthIdx === -1) return null;
+            
+            const current = months2018[monthIdx];
+            
+            let previous = null;
+            if (monthIdx > 0) {
+                previous = months2018[monthIdx - 1];
+            } else {
+                const prevMonthStr = "2017-12";
+                previous = months2017.find(m => m.month === prevMonthStr) || null;
+            }
+            
+            const yoy = months2017[monthIdx] || null;
+            
+            const monthlyData = window.realData.monthly_data && window.realData.monthly_data[month] ? window.realData.monthly_data[month] : null;
+            
+            return {
+                current,
+                previous,
+                yoy,
+                monthlyData,
+                monthIdx
+            };
+        }
+        
+        function initKPICards() {
+            const data = getMonthData(currentMonth);
+            if (!data || !data.current) return;
+            
+            const { current, previous, yoy } = data;
+            
+            const gmvMom = previous ? ((current.gmv - previous.gmv) / previous.gmv) * 100 : 0;
+            const ordersMom = previous ? ((current.order_count - previous.order_count) / previous.order_count) * 100 : 0;
+            const usersMom = previous ? ((current.user_count - previous.user_count) / previous.user_count) * 100 : 0;
+            const avgOrderMom = previous ? ((current.avg_order_value - previous.avg_order_value) / previous.avg_order_value) * 100 : 0;
+            
+            const gmvYoy = yoy ? ((current.gmv - yoy.gmv) / yoy.gmv) * 100 : 0;
+            const ordersYoy = yoy ? ((current.order_count - yoy.order_count) / yoy.order_count) * 100 : 0;
+            const usersYoy = yoy ? ((current.user_count - yoy.user_count) / yoy.user_count) * 100 : 0;
+            const avgOrderYoy = yoy ? ((current.avg_order_value - yoy.avg_order_value) / yoy.avg_order_value) * 100 : 0;
+            
+            document.getElementById('gmvValue').textContent = formatCurrency(current.gmv);
+            document.getElementById('gmvMom').innerHTML = '环比：<span class="' + (gmvMom >= 0 ? 'positive' : 'negative') + '">' + (gmvMom >= 0 ? '+' : '-') + Math.abs(gmvMom).toFixed(1) + '%</span>' + (previous ? '（上月：' + formatCurrency(previous.gmv) + '）' : '');
+            document.getElementById('gmvYoy').innerHTML = '同比：<span class="' + (gmvYoy >= 0 ? 'positive' : 'negative') + '">' + (gmvYoy >= 0 ? '+' : '-') + Math.abs(gmvYoy).toFixed(1) + '%</span>' + (yoy ? '（去年：' + formatCurrency(yoy.gmv) + '）' : '');
+            
+            document.getElementById('ordersValue').innerHTML = formatNumber(current.order_count) + '<span>单</span>';
+            document.getElementById('ordersMom').innerHTML = '环比：<span class="' + (ordersMom >= 0 ? 'positive' : 'negative') + '">' + (ordersMom >= 0 ? '+' : '-') + Math.abs(ordersMom).toFixed(1) + '%</span>' + (previous ? '（上月：' + formatNumber(previous.order_count) + '单）' : '');
+            document.getElementById('ordersYoy').innerHTML = '同比：<span class="' + (ordersYoy >= 0 ? 'positive' : 'negative') + '">' + (ordersYoy >= 0 ? '+' : '-') + Math.abs(ordersYoy).toFixed(1) + '%</span>' + (yoy ? '（去年：' + formatNumber(yoy.order_count) + '单）' : '');
+            
+            document.getElementById('usersValue').innerHTML = formatNumber(current.user_count) + '<span>人</span>';
+            document.getElementById('usersMom').innerHTML = '环比：<span class="' + (usersMom >= 0 ? 'positive' : 'negative') + '">' + (usersMom >= 0 ? '+' : '-') + Math.abs(usersMom).toFixed(1) + '%</span>' + (previous ? '（上月：' + formatNumber(previous.user_count) + '人）' : '');
+            document.getElementById('usersYoy').innerHTML = '同比：<span class="' + (usersYoy >= 0 ? 'positive' : 'negative') + '">' + (usersYoy >= 0 ? '+' : '-') + Math.abs(usersYoy).toFixed(1) + '%</span>' + (yoy ? '（去年：' + formatNumber(yoy.user_count) + '人）' : '');
+            
+            document.getElementById('avgOrderValue').textContent = formatCurrency(current.avg_order_value);
+            document.getElementById('avgOrderMom').innerHTML = '环比：<span class="' + (avgOrderMom >= 0 ? 'positive' : 'negative') + '">' + (avgOrderMom >= 0 ? '+' : '-') + Math.abs(avgOrderMom).toFixed(1) + '%</span>' + (previous ? '（上月：' + formatCurrency(previous.avg_order_value) + '）' : '');
+            document.getElementById('avgOrderYoy').innerHTML = '同比：<span class="' + (avgOrderYoy >= 0 ? 'positive' : 'negative') + '">' + (avgOrderYoy >= 0 ? '+' : '-') + Math.abs(avgOrderYoy).toFixed(1) + '%</span>' + (yoy ? '（去年：' + formatCurrency(yoy.avg_order_value) + '）' : '');
+        }
+        
+        function formatDataLabel(value, type) {
+            if (type === 'gmv') return 'R$' + (value / 1000).toFixed(0) + 'K';
+            else if (type === 'avg_order') return 'R$' + value.toFixed(0);
+            else if (type === 'orders') return value.toLocaleString() + '单';
+            else if (type === 'users') return value.toLocaleString() + '人';
+            else return value.toLocaleString();
+        }
+        
+        function updateYAxisLabels(maxVal, minVal, type) {
+            const labelsContainer = document.getElementById('yAxisLabels');
+            labelsContainer.innerHTML = '';
+            const displayMax = maxVal * 1.1;
+            const displayMin = 0;
+            const range = displayMax - displayMin;
+            
+            for (let i = 0; i <= 4; i++) {
+                const value = displayMin + (range * (4 - i) / 4);
+                const y = i * 70;
+                let labelText;
+                if (type === 'gmv') {
+                    labelText = 'R$' + (value / 1000000).toFixed(1) + 'M';
+                } else if (type === 'avg_order') {
+                    labelText = 'R$' + value.toFixed(0);
+                } else if (type === 'orders') {
+                    labelText = Math.round(value).toLocaleString() + '单';
+                } else if (type === 'users') {
+                    labelText = Math.round(value).toLocaleString() + '人';
+                } else {
+                    labelText = Math.round(value).toLocaleString();
+                }
+                
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', '-40');
+                text.setAttribute('y', y);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#64748b');
+                text.setAttribute('font-size', '11');
+                text.textContent = labelText;
+                labelsContainer.appendChild(text);
+            }
+            return { displayMax, displayMin };
+        }
+        
+        function updateDataLabels(data, type, range) {
+            const container = document.getElementById('dataLabels');
+            container.innerHTML = '';
+            
+            data.forEach((val, i) => {
+                const x = 50 + i * 100;
+                const pointY = 210 - ((val - range.displayMin) / (range.displayMax - range.displayMin)) * 180;
+                const labelY = pointY + 15;
+                
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', x);
+                text.setAttribute('y', labelY);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#635bff');
+                text.setAttribute('font-size', '10');
+                text.setAttribute('font-weight', '600');
+                text.textContent = formatDataLabel(val, type);
+                container.appendChild(text);
+            });
+        }
+        
+        function switchTab(type) {
+            const data = chartData[type];
+            const maxVal = Math.max(...data);
+            const minVal = Math.min(...data);
+            
+            document.querySelectorAll('.chart-tab').forEach(tab => tab.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            const range = updateYAxisLabels(maxVal, minVal, type);
+            updateDataLabels(data, type, range);
+            
+            const trendLine = document.getElementById('trendLine');
+            const trendArea = document.getElementById('trendArea');
+            
+            const pathPoints = data.map((val, i) => {
+                const x = 50 + i * 100;
+                const y = 210 - ((val - range.displayMin) / (range.displayMax - range.displayMin)) * 180;
+                return { x, y };
+            });
+            
+            if (pathPoints.length > 1) {
+                let pathD = `M ${pathPoints[0].x} ${pathPoints[0].y}`;
+                for (let i = 1; i < pathPoints.length; i++) {
+                    const curr = pathPoints[i];
+                    pathD += ` L ${curr.x} ${curr.y}`;
+                }
+                trendLine.setAttribute('d', pathD);
+                trendArea.setAttribute('d', pathD + ` L ${pathPoints[pathPoints.length - 1].x} 210 L ${pathPoints[0].x} 210 Z`);
+                
+                const pointsGroup = document.getElementById('dataPoints');
+                if (!pointsGroup) {
+                    const pg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    pg.setAttribute('id', 'dataPoints');
+                    document.querySelector('#trendChart g').appendChild(pg);
+                }
+                
+                const pointsContainer = document.getElementById('dataPoints');
+                pointsContainer.innerHTML = '';
+                pathPoints.forEach(point => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', point.x);
+                    circle.setAttribute('cy', point.y);
+                    circle.setAttribute('r', '5');
+                    circle.setAttribute('fill', '#ffffff');
+                    circle.setAttribute('stroke', '#635bff');
+                    circle.setAttribute('stroke-width', '3');
+                    pointsContainer.appendChild(circle);
+                });
+            }
+        }
+        
+        function renderCategoryList() {
+            const container = document.getElementById('categoryChart');
+            const data = getMonthData(currentMonth);
+            
+            if (!data || !data.monthlyData || !data.monthlyData.category_gmv || data.monthlyData.category_gmv.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #64748b;">暂无数据</div>';
+                return;
+            }
+            
+            const categoryData = data.monthlyData.category_gmv;
+            const maxPercentage = Math.max(...categoryData.map(cat => cat.percentage));
+            const drillData = data.monthlyData.category_drill || {};
+            
+            let html = '';
+            categoryData.forEach((cat, index) => {
+                const percentage = cat.percentage;
+                const bgColor = unifiedColors[index % unifiedColors.length];
+                const textColor = getBrightness(bgColor) < 160 ? 'white' : '#1e293b';
+                const shadow = textColor === 'white' ? '0 1px 2px rgba(0,0,0,0.5)' : 'none';
+                
+                const baseWidth = 8;
+                const scaledWidth = (percentage / maxPercentage) * 70;
+                const barWidth = Math.min(Math.max(baseWidth + scaledWidth, 15), 85);
+                const hasDrill = drillData[cat.name] && drillData[cat.name].length > 0;
+                
+                html += `
+                    <div class="bar-item" data-name="${cat.name}" onclick="toggleDrill(this, 'category')">
+                        <span class="bar-label">${cat.name}${hasDrill ? '<span class="drill-arrow">▶</span>' : ''}</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: ${barWidth}%; background: ${bgColor};">
+                                    <span class="bar-percent" style="color: ${textColor}; text-shadow: ${shadow}; font-size: 12px; font-weight: 600; padding: 0 6px;">${percentage.toFixed(1)}%</span>
+                                </div>
+                            </div>
+                            <span class="bar-value">${formatCurrency(cat.gmv)}</span>
+                        </div>
+                    </div>
+                    <div class="drill-container" data-parent="${cat.name}">
+                        ${hasDrill ? renderDrillItems(drillData[cat.name]) : ''}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        
+        function renderDrillItems(items) {
+            const maxPercentage = Math.max(...items.map(i => i.percentage));
+            return `
+                <div class="drill-chart">
+                    ${items.map(item => {
+                        const barWidth = Math.max((item.percentage / maxPercentage) * 100, 8);
+                        return `
+                            <div class="drill-bar-item">
+                                <span class="drill-bar-label" title="${item.name}">${item.name}</span>
+                                <div class="drill-bar-wrapper">
+                                    <div class="drill-bar-container">
+                                        <div class="drill-bar-fill" style="width: ${barWidth}%;">
+                                            <span class="drill-bar-percent">${item.percentage}%</span>
+                                        </div>
+                                    </div>
+                                    <span class="drill-bar-value">${formatCurrency(item.gmv)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+        
+        function toggleDrill(element, type) {
+            const name = element.getAttribute('data-name');
+            const data = getMonthData(currentMonth);
+            if (!data || !data.monthlyData) return;
+            
+            const drillData = type === 'category' ? data.monthlyData.category_drill : data.monthlyData.region_drill;
+            const container = element.nextElementSibling;
+            
+            if (!drillData || !drillData[name] || drillData[name].length === 0) return;
+            
+            const isExpanded = element.classList.contains('expanded');
+            
+            const siblings = element.parentElement.querySelectorAll('.bar-item.expanded');
+            siblings.forEach(sib => {
+                if (sib !== element) {
+                    sib.classList.remove('expanded');
+                    sib.nextElementSibling.classList.remove('expanded');
+                }
+            });
+            
+            if (isExpanded) {
+                element.classList.remove('expanded');
+                container.classList.remove('expanded');
+            } else {
+                element.classList.add('expanded');
+                container.classList.add('expanded');
+            }
+        }
+        
+        function renderRegionBars() {
+            const container = document.getElementById('regionChart');
+            const data = getMonthData(currentMonth);
+            
+            if (!data || !data.monthlyData || !data.monthlyData.state_gmv || data.monthlyData.state_gmv.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #64748b;">暂无数据</div>';
+                return;
+            }
+            
+            const stateData = data.monthlyData.state_gmv;
+            const maxPercentage = Math.max(...stateData.map(state => state.percentage));
+            const drillData = data.monthlyData.region_drill || {};
+            
+            let html = '';
+            stateData.forEach((state, index) => {
+                const percentage = state.percentage;
+                const bgColor = unifiedColors[index % unifiedColors.length];
+                const textColor = getBrightness(bgColor) < 160 ? 'white' : '#1e293b';
+                const shadow = textColor === 'white' ? '0 1px 2px rgba(0,0,0,0.5)' : 'none';
+                
+                const baseWidth = 8;
+                const scaledWidth = (percentage / maxPercentage) * 70;
+                const barWidth = Math.min(Math.max(baseWidth + scaledWidth, 15), 85);
+                const hasDrill = drillData[state.name] && drillData[state.name].length > 0;
+                
+                html += `
+                    <div class="bar-item" data-name="${state.name}" onclick="toggleDrill(this, 'region')">
+                        <span class="bar-label">${state.name}${hasDrill ? '<span class="drill-arrow">▶</span>' : ''}</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: ${barWidth}%; background: ${bgColor};">
+                                    <span class="bar-percent" style="color: ${textColor}; text-shadow: ${shadow}; font-size: 12px; font-weight: 600; padding: 0 6px;">${percentage.toFixed(1)}%</span>
+                                </div>
+                            </div>
+                            <span class="bar-value">${formatCurrency(state.gmv)}</span>
+                        </div>
+                    </div>
+                    <div class="drill-container" data-parent="${state.name}">
+                        ${hasDrill ? renderDrillItems(drillData[state.name]) : ''}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        
+        function initChart() {
+            if (!window.realData || !window.realData.months_2018) return;
+            
+            window.chartData = {
+                gmv: window.realData.months_2018.map(m => m.gmv),
+                orders: window.realData.months_2018.map(m => m.order_count),
+                users: window.realData.months_2018.map(m => m.user_count),
+                avg_order: window.realData.months_2018.map(m => m.avg_order_value)
+            };
+            
+            const data = chartData['gmv'];
+            const maxVal = Math.max(...data);
+            const minVal = Math.min(...data);
+            const range = updateYAxisLabels(maxVal, minVal, 'gmv');
+            updateDataLabels(data, 'gmv', range);
+            
+            const trendLine = document.getElementById('trendLine');
+            const trendArea = document.getElementById('trendArea');
+            
+            const pathPoints = data.map((val, i) => {
+                const x = 50 + i * 100;
+                const y = 210 - ((val - range.displayMin) / (range.displayMax - range.displayMin)) * 180;
+                return { x, y };
+            });
+            
+            if (pathPoints.length > 1) {
+                let pathD = `M ${pathPoints[0].x} ${pathPoints[0].y}`;
+                for (let i = 1; i < pathPoints.length; i++) {
+                    const curr = pathPoints[i];
+                    pathD += ` L ${curr.x} ${curr.y}`;
+                }
+                trendLine.setAttribute('d', pathD);
+                trendArea.setAttribute('d', pathD + ` L ${pathPoints[pathPoints.length - 1].x} 210 L ${pathPoints[0].x} 210 Z`);
+                
+                const pointsGroup = document.getElementById('dataPoints');
+                if (!pointsGroup) {
+                    const pg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    pg.setAttribute('id', 'dataPoints');
+                    document.querySelector('svg > g').appendChild(pg);
+                }
+                
+                const pointsContainer = document.getElementById('dataPoints');
+                pointsContainer.innerHTML = '';
+                pathPoints.forEach(point => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', point.x);
+                    circle.setAttribute('cy', point.y);
+                    circle.setAttribute('r', '5');
+                    circle.setAttribute('fill', '#ffffff');
+                    circle.setAttribute('stroke', '#635bff');
+                    circle.setAttribute('stroke-width', '3');
+                    pointsContainer.appendChild(circle);
+                });
+            }
+        }
+        
+        let currentAiTab = 'risks';
+        
+        function initAiInsights() {
+            if (!window.realData || !window.realData.ai_insights) {
+                document.getElementById('aiSummary').textContent = '暂无AI洞察数据，请先运行数据生成脚本';
+                document.getElementById('aiContent').innerHTML = '<div class="ai-item"><div class="ai-item-content"><div class="ai-item-title">数据未就绪</div><div class="ai-item-text">请配置API Key后运行 run_all.py 生成AI洞察</div></div></div>';
+                return;
+            }
+            
+            const insights = window.realData.ai_insights[currentMonth];
+            if (!insights) {
+                document.getElementById('aiSummary').textContent = '暂无该月AI洞察数据';
+                document.getElementById('aiContent').innerHTML = '<div class="ai-item"><div class="ai-item-content"><div class="ai-item-title">数据未就绪</div><div class="ai-item-text">该月AI洞察尚未生成</div></div></div>';
+                return;
+            }
+            
+            document.getElementById('aiSummary').textContent = insights.summary || '本月经营状况良好，整体表现符合预期。';
+            
+            renderAiContent('risks');
+        }
+        
+        function switchAiTab(tab) {
+            currentAiTab = tab;
+            document.querySelectorAll('.ai-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderAiContent(tab);
+        }
+        
+        function renderAiContent(type) {
+            const insights = window.realData.ai_insights[currentMonth];
+            if (!insights) return;
+            
+            const container = document.getElementById('aiContent');
+            
+            if (type === 'recommendations') {
+                const recs = insights.recommendations || [];
+                if (recs.length === 0) {
+                    container.innerHTML = '<div class="ai-item"><div class="ai-item-content"><div class="ai-item-title">暂无建议</div></div></div>';
+                    return;
+                }
+                container.innerHTML = recs.map((rec, idx) => `
+                    <div class="ai-recommendation">
+                        <span class="ai-recommendation-icon">${idx + 1}.</span>
+                        <span class="ai-recommendation-text">${rec}</span>
+                    </div>
+                `).join('');
+                return;
+            }
+            
+            const items = insights[type] || [];
+            if (items.length === 0) {
+                container.innerHTML = '<div class="ai-item"><div class="ai-item-content"><div class="ai-item-title">暂无数据</div></div></div>';
+                return;
+            }
+            
+            const metricDefs = window.realData.metric_definitions || {};
+            const fieldLabels = {
+                'gmv': 'GMV',
+                'order_count': '订单量',
+                'user_count': '购买用户数',
+                'avg_order_value': '客单价',
+                'category_share': '品类GMV占比',
+                'region_share': '区域GMV占比',
+                'mom_change': '环比变化',
+                'yoy_change': '同比变化'
+            };
+            
+            container.innerHTML = items.map(item => {
+                const iconClass = type === 'risks' ? `risk-${item.severity || 'medium'}` : item.severity === 'info' ? 'info' : 'positive';
+                const icon = type === 'risks' ? '⚠' : item.severity === 'info' ? 'ℹ' : '✓';
+                
+                const hasMetricRefs = item.metric_refs && item.metric_refs.length > 0;
+                const hasDataUsed = item.data_used && item.data_used.length > 0;
+                
+                return `
+                    <div class="ai-item">
+                        <div class="ai-item-icon ${iconClass}">${icon}</div>
+                        <div class="ai-item-content">
+                            <div class="ai-item-title">${item.title}</div>
+                            <div class="ai-item-text">${item.content}</div>
+                            ${item.key_finding ? `<div class="ai-key-finding"><span class="ai-key-finding-label">💡</span>${item.key_finding}</div>` : ''}
+                            <div class="ai-item-detail">
+                                <div class="ai-evidence-toggle" onclick="toggleEvidence(this)">📊 查看数据依据</div>
+                                <div class="ai-evidence-content">
+                                    <div class="ai-evidence-inner">
+                                        ${hasMetricRefs ? `
+                                            <div class="ai-evidence-section">
+                                                <div class="ai-evidence-title">📌 引用的指标（点击查看定义）</div>
+                                                <div>${item.metric_refs.map(m => {
+                                                    const def = metricDefs[m];
+                                                    const displayName = def ? def.name : m;
+                                                    return `<span class="ai-metric-chip" onclick="toggleMetricDetail(this, '${m}')" title="${m}">${displayName}</span>`;
+                                                }).join('')}</div>
+                                            </div>
+                                        ` : ''}
+                                        ${hasDataUsed ? `
+                                            <div class="ai-evidence-section">
+                                                <div class="ai-evidence-title">📋 用到的数据字段</div>
+                                                <div>${item.data_used.map(d => {
+                                                    return `<span class="ai-metric-chip" title="${d}">📊 ${d}</span>`;
+                                                }).join('')}</div>
+                                            </div>
+                                        ` : ''}
+                                        <div class="ai-evidence-section">
+                                            <div class="ai-evidence-title">📦 原始数据</div>
+                                            <div class="ai-data-actions">
+                                                <button class="ai-data-btn preview-data-btn" 
+                                                        data-month="${currentMonth}" 
+                                                        data-title="${item.title}" 
+                                                        data-data-type="${item.data_type || 'single_month'}"
+                                                        data-trend-count="${item.trend_months_count || 0}"
+                                                        data-data-fields='${JSON.stringify(item.data_fields || ["gmv", "order_count"])}'>👁 预览数据</button>
+                                                <button class="ai-data-btn" onclick="downloadRawData('${currentMonth}')">⬇ 下载CSV</button>
+                                            </div>
+                                            <div class="ai-data-preview" id="rawDataPreview-${item.title}" style="display:none;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="metricDetail-${item.title}" class="ai-metric-detail"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            bindPreviewDataEvents();
+        }
+        
+        function bindPreviewDataEvents() {
+            document.querySelectorAll('.preview-data-btn').forEach(btn => {
+                btn.removeEventListener('click', previewRawData);
+                btn.addEventListener('click', previewRawData);
+            });
+        }
+        
+        function toggleEvidence(element) {
+            const content = element.nextElementSibling;
+            element.classList.toggle('expanded');
+            content.classList.toggle('expanded');
+        }
+        
+        let currentMetricId = null;
+        
+        function toggleMetricDetail(element, metricId) {
+            const defs = window.realData.metric_definitions;
+            const def = defs[metricId];
+            if (!def) return;
+            
+            const itemDetail = element.closest('.ai-item-detail');
+            if (!itemDetail) return;
+            
+            const container = itemDetail.querySelector('.ai-metric-detail');
+            if (!container) return;
+            
+            if (currentMetricId === metricId) {
+                container.classList.remove('expanded');
+                container.innerHTML = '';
+                currentMetricId = null;
+                return;
+            }
+            
+            currentMetricId = metricId;
+            
+            container.innerHTML = `
+                <div class="ai-metric-detail-row">
+                    <span class="ai-metric-detail-label">指标名称</span>
+                    <span class="ai-metric-detail-value">${def.name}</span>
+                </div>
+                <div class="ai-metric-detail-row">
+                    <span class="ai-metric-detail-label">定义</span>
+                    <span class="ai-metric-detail-value">${def.definition}</span>
+                </div>
+                <div class="ai-metric-detail-row">
+                    <span class="ai-metric-detail-label">计算公式</span>
+                    <span class="ai-metric-detail-value">${def.formula}</span>
+                </div>
+                <div class="ai-metric-detail-row">
+                    <span class="ai-metric-detail-label">数据源</span>
+                    <span class="ai-metric-detail-value">${def.data_source}</span>
+                </div>
+            `;
+            container.classList.add('expanded');
+        }
+        
+        function previewRawData(event) {
+            const btn = event.target;
+            const month = btn.dataset.month;
+            const title = btn.dataset.title;
+            const dataType = btn.dataset.dataType || 'single_month';
+            const trendCount = parseInt(btn.dataset.trendCount || '0');
+            const dataFields = JSON.parse(btn.dataset.dataFields || '["gmv"]');
+            
+            const data = getMonthData(month);
+            if (!data || !data.monthlyData) return;
+            
+            const aiItemContent = btn.closest('.ai-item-content');
+            if (!aiItemContent) return;
+            
+            const previewDiv = aiItemContent.querySelector('.ai-data-preview');
+            if (!previewDiv) return;
+            
+            if (previewDiv.style.display === 'block') {
+                previewDiv.style.display = 'none';
+                previewDiv.innerHTML = '';
+                return;
+            }
+            
+            let tableData = [];
+            const fieldLabelMap = {
+                'month': '月份',
+                'gmv': 'GMV',
+                'order_count': '订单量',
+                'user_count': '用户数',
+                'avg_order_value': '客单价',
+                'name': '名称',
+                'percentage': '占比'
+            };
+            
+            const months2018 = window.realData.months_2018;
+            const months2017 = window.realData.months_2017;
+            const monthIdx = months2018.findIndex(m => m.month === month);
+            
+            switch (dataType) {
+                case 'single_month':
+                    tableData = [data.current];
+                    break;
+                    
+                case 'mom_compare':
+                    if (monthIdx > 0) {
+                        tableData = [months2018[monthIdx - 1], months2018[monthIdx]];
+                    } else {
+                        const prevMonth = months2017.find(m => m.month === '2017-12');
+                        if (prevMonth) {
+                            tableData = [prevMonth, data.current];
+                        } else {
+                            tableData = [data.current];
+                        }
+                    }
+                    break;
+                    
+                case 'yoy_compare':
+                    const yoyMonth = months2017[monthIdx];
+                    if (yoyMonth) {
+                        tableData = [yoyMonth, data.current];
+                    } else {
+                        tableData = [data.current];
+                    }
+                    break;
+                    
+                case 'trend_months':
+                    const n = trendCount || 4;
+                    const startIdx = Math.max(0, monthIdx - n + 1);
+                    tableData = months2018.slice(startIdx, monthIdx + 1);
+                    break;
+                    
+                case 'category_distribution':
+                    tableData = data.monthlyData.category_gmv || [];
+                    break;
+                    
+                case 'region_distribution':
+                    tableData = data.monthlyData.state_gmv || [];
+                    break;
+                    
+                default:
+                    tableData = [data.current];
+            }
+            
+            let headers = [];
+            if (dataType === 'category_distribution' || dataType === 'region_distribution') {
+                headers = ['统计月份', dataType === 'category_distribution' ? '品类' : '区域', ...dataFields.map(f => fieldLabelMap[f] || f)];
+            } else {
+                headers = ['月份', ...dataFields.map(f => fieldLabelMap[f] || f)];
+            }
+            
+            let html = '<table><thead><tr>';
+            headers.forEach(h => html += `<th>${h}</th>`);
+            html += '</tr></thead><tbody>';
+            
+            tableData.forEach(row => {
+                html += '<tr>';
+                if (dataType === 'category_distribution' || dataType === 'region_distribution') {
+                    html += `<td>${month}</td><td>${row.name}</td>`;
+                    dataFields.forEach(field => {
+                        if (field === 'percentage') {
+                            html += `<td>${row[field]}%</td>`;
+                        } else if (field === 'gmv') {
+                            html += `<td>R$ ${row[field].toFixed(0)}</td>`;
+                        } else {
+                            html += `<td>${row[field]}</td>`;
+                        }
+                    });
+                } else {
+                    html += `<td>${row.month}</td>`;
+                    dataFields.forEach(field => {
+                        if (field === 'gmv' || field === 'avg_order_value') {
+                            html += `<td>R$ ${row[field].toFixed(field === 'avg_order_value' ? 2 : 0)}</td>`;
+                        } else {
+                            html += `<td>${row[field]}</td>`;
+                        }
+                    });
+                }
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            
+            previewDiv.innerHTML = html;
+            previewDiv.style.display = 'block';
+        }
+        
+        function downloadRawData(month) {
+            const csvPath = `data_export/orders_${month.replace('-', '_')}.csv`;
+            window.open(csvPath, '_blank');
+        }
+        
+        function switchMonth(month) {
+            currentMonth = month;
+            
+            const monthParts = month.split('-');
+            const year = parseInt(monthParts[0]);
+            const monthNum = parseInt(monthParts[1]);
+            const monthName = year + '年' + monthNum + '月';
+            
+            let updateYear = year;
+            let updateMonth = monthNum + 1;
+            if (updateMonth > 12) {
+                updateMonth = 1;
+                updateYear += 1;
+            }
+            const updateDate = updateYear + '-' + String(updateMonth).padStart(2, '0') + '-01 00:00';
+            
+            document.getElementById('reportDate').textContent = monthName + ' | 数据更新时间：' + updateDate;
+            
+            initKPICards();
+            renderCategoryList();
+            renderRegionBars();
+            initAiInsights();
+            renderQuickQuestions();
+        }
+        
+        function init() {
+            initKPICards();
+            initChart();
+            renderCategoryList();
+            renderRegionBars();
+            initAiInsights();
+            initChat();
+        }
+        
+        window.onload = init;
+        
+        const CHAT_API_URL = 'http://localhost:8001/api/chat';
+        const HEALTH_CHECK_URL = 'http://localhost:8001/health';
+        let chatHistory = [];
+        let isChatLoading = false;
+        
+        function renderQuickQuestions() {
+            const container = document.getElementById('chatQuickQuestions');
+            if (!container) return;
+            
+            const monthParts = currentMonth.split('-');
+            const monthText = monthParts[0] + '年' + parseInt(monthParts[1]) + '月';
+            
+            const questions = [
+                { label: 'GMV最高月', question: '2018年哪个月GMV最高？' },
+                { label: monthText + '表现', question: monthText + '订单量变化原因是什么？' },
+                { label: '增长最快品类', question: '增长最快的品类是什么？' },
+                { label: '潜力区域', question: '哪个区域最值得拓展？' },
+                { label: '提升客单价', question: '客单价怎么提升？' }
+            ];
+            
+            container.innerHTML = questions.map(q => `
+                <button class="quick-question-btn" onclick="sendQuickQuestion('${q.question}')">${q.label}</button>
+            `).join('');
+        }
+        
+        function initChat() {
+            checkChatHealth();
+            adjustChatHeight();
+            renderQuickQuestions();
+            window.addEventListener('resize', adjustChatHeight);
+            window.addEventListener('scroll', adjustChatHeight);
+        }
+        
+        function adjustChatHeight() {
+            const sidebar = document.querySelector('.chat-sidebar');
+            if (!sidebar) return;
+            const rect = sidebar.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const maxHeight = windowHeight - rect.top - 16; // 底部留16px间距
+            sidebar.style.height = Math.min(maxHeight, windowHeight - 32) + 'px';
+        }
+        
+        function checkChatHealth() {
+            fetch(HEALTH_CHECK_URL)
+                .then(r => r.json())
+                .then(data => {
+                    const statusEl = document.getElementById('chatStatus');
+                    if (data.status === 'ok') {
+                        statusEl.textContent = '后端已连接';
+                        statusEl.className = 'chat-status connected';
+                    } else {
+                        statusEl.textContent = '后端未连接';
+                        statusEl.className = 'chat-status disconnected';
+                    }
+                })
+                .catch(() => {
+                    const statusEl = document.getElementById('chatStatus');
+                    statusEl.textContent = '后端未启动';
+                    statusEl.className = 'chat-status disconnected';
+                });
+        }
+        
+        function handleChatInputKeyPress(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function sendQuickQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || isChatLoading) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            isChatLoading = true;
+            
+            const sendBtn = document.querySelector('.chat-send-btn');
+            sendBtn.disabled = true;
+            
+            const loadingId = addLoadingMessage();
+            
+            fetch(CHAT_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: message,
+                    currentMonth: currentMonth,
+                    history: chatHistory
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                removeLoadingMessage(loadingId);
+                addMessage(data.answer, 'ai');
+                chatHistory.push({ role: 'user', content: message });
+                chatHistory.push({ role: 'assistant', content: data.answer });
+                
+                if (chatHistory.length > 10) {
+                    chatHistory = chatHistory.slice(-10);
+                }
+            })
+            .catch(err => {
+                removeLoadingMessage(loadingId);
+                addMessage('抱歉，后端服务未连接或出现错误。请先启动 chat_server.py', 'ai');
+            })
+            .finally(() => {
+                isChatLoading = false;
+                sendBtn.disabled = false;
+            });
+        }
+        
+        function addMessage(content, role) {
+            const messagesEl = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${role}-message`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${role}`;
+            avatar.textContent = role === 'ai' ? 'AI' : '我';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = formatMessage(content);
+            
+            contentDiv.appendChild(bubble);
+            msgDiv.appendChild(avatar);
+            msgDiv.appendChild(contentDiv);
+            messagesEl.appendChild(msgDiv);
+            
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        
+        function addLoadingMessage() {
+            const messagesEl = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message ai-message';
+            msgDiv.id = 'loading-msg-' + Date.now();
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar ai';
+            avatar.textContent = 'AI';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            const loading = document.createElement('div');
+            loading.className = 'message-loading';
+            loading.innerHTML = '<span></span><span></span><span></span>';
+            
+            bubble.appendChild(loading);
+            contentDiv.appendChild(bubble);
+            msgDiv.appendChild(avatar);
+            msgDiv.appendChild(contentDiv);
+            messagesEl.appendChild(msgDiv);
+            
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+            return msgDiv.id;
+        }
+        
+        function removeLoadingMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+        
+        function formatMessage(text) {
+            let html = text.replace(/\n/g, '<br>');
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            return html;
+        }
+    </script>
+</body>
+</html>

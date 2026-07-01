@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI电商决策助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f9fafb;
+            color: #111827;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 256px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .logo-text h1 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .logo-text p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .nav {
+            flex: 1;
+            padding: 16px;
+        }
+        
+        .nav-item {
+            display: block;
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            color: #4b5563;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover {
+            background: #f3f4f6;
+        }
+        
+        .nav-item.active {
+            background: #eef2ff;
+            color: #4f46e5;
+            font-weight: 500;
+        }
+        
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .ai-card {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 8px;
+            padding: 16px;
+            color: white;
+        }
+        
+        .ai-card h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .ai-card p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        /* 主内容区 */
+        .main {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+        
+        .page-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        
+        /* KPI卡片 */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            background: #eef2ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .kpi-icon svg {
+            width: 20px;
+            height: 20px;
+            color: #6366f1;
+        }
+        
+        .kpi-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .kpi-change.up {
+            color: #059669;
+        }
+        
+        .kpi-change.down {
+            color: #dc2626;
+        }
+        
+        .kpi-change svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .kpi-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+        }
+        
+        /* 内容网格 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        /* AI洞察 */
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #6366f1;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .insight-card {
+            padding: 24px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            margin-bottom: 16px;
+        }
+        
+        .insight-card.high {
+            background: #fef2f2;
+            border-color: #dc2626;
+        }
+        
+        .insight-card.medium {
+            background: #fffbeb;
+            border-color: #d97706;
+        }
+        
+        .insight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+        
+        .insight-title {
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge.high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .badge.medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .insight-content {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+        
+        /* 风险预警 */
+        .risk-card {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .risk-card.high {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+        
+        .risk-card.medium {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+        
+        .risk-header {
+            display: flex;
+            align-items: start;
+            gap: 8px;
+        }
+        
+        .risk-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .risk-card.high .risk-icon {
+            color: #dc2626;
+        }
+        
+        .risk-card.medium .risk-icon {
+            color: #d97706;
+        }
+        
+        .risk-title {
+            font-weight: 500;
+            color: #111827;
+            font-size: 14px;
+        }
+        
+        .risk-desc {
+            color: #4b5563;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        /* 图表区域 */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 24px;
+        }
+        
+        .chart-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+        
+        .chart-container {
+            height: 256px;
+            position: relative;
+        }
+        
+        /* 排行榜 */
+        .rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .rank-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        
+        .rank-item:hover {
+            background: #f9fafb;
+        }
+        
+        .rank-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .rank-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .rank-number.gold {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        
+        .rank-number.silver {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+        
+        .rank-number.bronze {
+            background: #fed7aa;
+            color: #c2410c;
+        }
+        
+        .rank-number.normal {
+            background: #f9fafb;
+            color: #6b7280;
+        }
+        
+        .rank-info h4 {
+            font-weight: 500;
+            color: #111827;
+        }
+        
+        .rank-info p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .rank-right {
+            text-align: right;
+        }
+        
+        .rank-revenue {
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .rank-growth {
+            font-size: 12px;
+        }
+        
+        .rank-growth.up {
+            color: #059669;
+        }
+        
+        .rank-growth.down {
+            color: #dc2626;
+        }
+        
+        /* SVG图表样式 */
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .chart-grid-lines line {
+            stroke: #e5e7eb;
+            stroke-width: 1;
+        }
+        
+        .chart-axis text {
+            fill: #9ca3af;
+            font-size: 12px;
+        }
+        
+        .chart-line {
+            fill: none;
+            stroke: #6366f1;
+            stroke-width: 2;
+        }
+        
+        .chart-area {
+            fill: url(#chartGradient);
+        }
+        
+        .chart-dot {
+            fill: #6366f1;
+        }
+        
+        /* 简单柱状图 */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 200px;
+            padding: 20px 0;
+        }
+        
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 60px;
+        }
+        
+        .bar {
+            width: 40px;
+            background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s;
+        }
+        
+        .bar:hover {
+            opacity: 0.8;
+        }
+        
+        .bar-label {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .bar-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo">AI</div>
+                    <div class="logo-text">
+                        <h1>AI决策助手</h1>
+                        <p>E-commerce Copilot</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="nav">
+                <button class="nav-item active" data-page="dashboard">📊 经营驾驶舱</button>
+                <button class="nav-item" data-page="forecast">🔮 AI销量预测</button>
+                <button class="nav-item" data-page="replenishment">📦 智能补货</button>
+                <button class="nav-item" data-page="users">👥 用户运营</button>
+                <button class="nav-item" data-page="report">📝 AI经营周报</button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="ai-card">
+                    <h3>🤖 AI Copilot</h3>
+                    <p>随时为您解答经营问题</p>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- 主内容 -->
+        <main class="main">
+            <h1 class="page-title">经营驾驶舱</h1>
+            <p class="page-subtitle">实时掌握店铺经营状况，AI智能分析风险与机会</p>
+            
+            <!-- KPI卡片 -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="kpi-change down">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                            </svg>
+                            -8.5%
+                        </div>
+                    </div>
+                    <div class="kpi-label">本周GMV</div>
+                    <div class="kpi-value">¥1,250,000</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="kpi-change down">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                            </svg>
+                            -5.2%
+                        </div>
+                    </div>
+                    <div class="kpi-label">订单量</div>
+                    <div class="kpi-value">8,500</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div class="kpi-change up">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                            +0.2%
+                        </div>
+                    </div>
+                    <div class="kpi-label">转化率</div>
+                    <div class="kpi-value">3.8%</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="kpi-change up">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                            +2.1%
+                        </div>
+                    </div>
+                    <div class="kpi-label">活跃用户</div>
+                    <div class="kpi-value">12,000</div>
+                </div>
+            </div>
+            
+            <!-- AI洞察和风险预警 -->
+            <div class="content-grid">
+                <div>
+                    <h2 class="section-title">
+                        <span class="pulse-dot"></span>
+                        AI 经营洞察
+                    </h2>
+                    
+                    <div class="insight-card high">
+                        <div class="insight-header">
+                            <h3 class="insight-title">本周GMV下降8.5%</h3>
+                            <span class="badge high">紧急</span>
+                        </div>
+                        <p class="insight-content">
+                            本周GMV下降8.5%，主要原因是华东地区订单下降15%。耳机类商品（AirPods Pro）预计4天后缺货。建议增加库存并提高华东地区广告投放。
+                        </p>
+                    </div>
+                    
+                    <div class="insight-card medium">
+                        <div class="insight-header">
+                            <h3 class="insight-title">转化率略有提升</h3>
+                            <span class="badge medium">重要</span>
+                        </div>
+                        <p class="insight-content">
+                            本周转化率从3.6%提升至3.8%，主要得益于周末促销活动。建议保持当前促销策略，并考虑延长活动期限。
+                        </p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="section-title">
+                        <svg class="risk-icon" style="color:#d97706" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        风险预警
+                    </h2>
+                    
+                    <div class="risk-card high">
+                        <div class="risk-header">
+                            <svg class="risk-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <div>
+                                <div class="risk-title">库存风险预警</div>
+                                <p class="risk-desc">AirPods Pro 库存仅剩50件，预计4天后缺货</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-card medium">
+                        <div class="risk-header">
+                            <svg class="risk-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <div>
+                                <div class="risk-title">转化率异常</div>
+                                <p class="risk-desc">华东地区转化率本周下降12%，需关注</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-card medium">
+                        <div class="risk-header">
+                            <svg class="risk-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <div>
+                                <div class="risk-title">用户流失预警</div>
+                                <p class="risk-desc">高价值用户中有23人30天未活跃</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 图表区域 -->
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h2 class="chart-title">近7天销售趋势</h2>
+                    <div class="chart-container">
+                        <svg class="chart-svg" viewBox="0 0 500 200">
+                            <defs>
+                                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.3"/>
+                                    <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            
+                            <!-- 网格线 -->
+                            <g class="chart-grid-lines">
+                                <line x1="50" y1="20" x2="480" y2="20"/>
+                                <line x1="50" y1="60" x2="480" y2="60"/>
+                                <line x1="50" y1="100" x2="480" y2="100"/>
+                                <line x1="50" y1="140" x2="480" y2="140"/>
+                                <line x1="50" y1="180" x2="480" y2="180"/>
+                            </g>
+                            
+                            <!-- Y轴标签 -->
+                            <g class="chart-axis">
+                                <text x="40" y="25" text-anchor="end">1200</text>
+                                <text x="40" y="65" text-anchor="end">1000</text>
+                                <text x="40" y="105" text-anchor="end">800</text>
+                                <text x="40" y="145" text-anchor="end">600</text>
+                                <text x="40" y="185" text-anchor="end">400</text>
+                            </g>
+                            
+                            <!-- X轴标签 -->
+                            <g class="chart-axis">
+                                <text x="80" y="200" text-anchor="middle">5/19</text>
+                                <text x="150" y="200" text-anchor="middle">5/20</text>
+                                <text x="220" y="200" text-anchor="middle">5/21</text>
+                                <text x="290" y="200" text-anchor="middle">5/22</text>
+                                <text x="360" y="200" text-anchor="middle">5/23</text>
+                                <text x="430" y="200" text-anchor="middle">5/24</text>
+                            </g>
+                            
+                            <!-- 面积 -->
+                            <path class="chart-area" d="M80,120 L150,100 L220,130 L290,90 L360,70 L430,50 L430,180 L80,180 Z"/>
+                            
+                            <!-- 折线 -->
+                            <path class="chart-line" d="M80,120 L150,100 L220,130 L290,90 L360,70 L430,50"/>
+                            
+                            <!-- 数据点 -->
+                            <circle class="chart-dot" cx="80" cy="120" r="4"/>
+                            <circle class="chart-dot" cx="150" cy="100" r="4"/>
+                            <circle class="chart-dot" cx="220" cy="130" r="4"/>
+                            <circle class="chart-dot" cx="290" cy="90" r="4"/>
+                            <circle class="chart-dot" cx="360" cy="70" r="4"/>
+                            <circle class="chart-dot" cx="430" cy="50" r="4"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h2 class="chart-title">热销商品排行</h2>
+                    <div class="rank-list">
+                        <div class="rank-item">
+                            <div class="rank-left">
+                                <div class="rank-number gold">1</div>
+                                <div class="rank-info">
+                                    <h4>AirPods Pro</h4>
+                                    <p>耳机</p>
+                                </div>
+                            </div>
+                            <div class="rank-right">
+                                <div class="rank-revenue">¥374,950</div>
+                                <div class="rank-growth up">+15.2%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="rank-item">
+                            <div class="rank-left">
+                                <div class="rank-number silver">2</div>
+                                <div class="rank-info">
+                                    <h4>iPhone 15 Pro</h4>
+                                    <p>手机</p>
+                                </div>
+                            </div>
+                            <div class="rank-right">
+                                <div class="rank-revenue">¥8,900,000</div>
+                                <div class="rank-growth up">+8.5%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="rank-item">
+                            <div class="rank-left">
+                                <div class="rank-number bronze">3</div>
+                                <div class="rank-info">
+                                    <h4>MacBook Air</h4>
+                                    <p>电脑</p>
+                                </div>
+                            </div>
+                            <div class="rank-right">
+                                <div class="rank-revenue">¥3,420,000</div>
+                                <div class="rank-growth up">+12.3%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="rank-item">
+                            <div class="rank-left">
+                                <div class="rank-number normal">4</div>
+                                <div class="rank-info">
+                                    <h4>Apple Watch</h4>
+                                    <p>手表</p>
+                                </div>
+                            </div>
+                            <div class="rank-right">
+                                <div class="rank-revenue">¥2,373,000</div>
+                                <div class="rank-growth down">-3.2%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="rank-item">
+                            <div class="rank-left">
+                                <div class="rank-number normal">5</div>
+                                <div class="rank-info">
+                                    <h4>iPad Pro</h4>
+                                    <p>平板</p>
+                                </div>
+                            </div>
+                            <div class="rank-right">
+                                <div class="rank-revenue">¥4,272,000</div>
+                                <div class="rank-growth up">+5.8%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // 导航功能
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                const page = this.getAttribute('data-page');
+                const main = document.querySelector('.main');
+                
+                if (page === 'dashboard') {
+                    location.reload();
+                } else if (page === 'replenishment') {
+                    main.innerHTML = getReplenishmentHTML();
+                    initReplenishmentPage();
+                } else if (page === 'forecast') {
+                    main.innerHTML = getForecastHTML();
+                    initForecastPage();
+                } else if (page === 'users') {
+                    main.innerHTML = getUserHTML();
+                    initUserPage();
+                } else if (page === 'report') {
+                    main.innerHTML = getReportHTML();
+                    initReportPage();
+                } else {
+                    main.innerHTML = `
+                        <h1 class="page-title">${this.textContent.replace(/^[^\s]+\s/, '')}</h1>
+                        <p class="page-subtitle">该页面功能完整实现中，完整项目需要Node.js和Python环境运行</p>
+                        
+                        <div style="background: white; border-radius: 12px; border: 1px solid #e5e7eb; padding: 48px; text-align: center;">
+                            <div style="width: 96px; height: 96px; background: #eef2ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                                <svg style="width: 48px; height: 48px; color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <h3 style="font-size: 20px; font-weight: 600; color: #111827; margin-bottom: 8px;">功能开发中</h3>
+                            <p style="color: #6b7280; margin-bottom: 24px;">完整项目包含所有页面的完整功能</p>
+                            <div style="display: flex; gap: 12px; justify-content: center;">
+                                <a href="https://nodejs.org/" target="_blank" style="display: inline-block; padding: 8px 16px; background: #374151; color: white; border-radius: 8px; text-decoration: none; font-size: 14px;">下载 Node.js</a>
+                                <a href="https://www.python.org/" target="_blank" style="display: inline-block; padding: 8px 16px; background: #6366f1; color: white; border-radius: 8px; text-decoration: none; font-size: 14px;">下载 Python</a>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        });
+        
+        // 添加悬停效果
+        document.querySelectorAll('.kpi-card, .chart-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.cursor = 'pointer';
+            });
+        });
+        
+        // 智能补货页面HTML
+        function getReplenishmentHTML() {
+            return `
+                <h1 class="page-title">智能补货中心</h1>
+                <p class="page-subtitle">AI智能计算最优补货量，提前预防库存风险</p>
+                
+                <!-- 概览卡片 -->
+                <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">待处理补货</div>
+                                <div class="kpi-value">2</div>
+                                <div style="color: #d97706; font-size: 14px; margin-top: 4px;">需要立即关注</div>
+                            </div>
+                            <div class="kpi-icon" style="background: #fef3c7;">
+                                <svg style="color: #d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">高风险商品</div>
+                                <div class="kpi-value" style="color: #dc2626;">1</div>
+                                <div style="color: #6b7280; font-size: 14px; margin-top: 4px;">预计4天后缺货</div>
+                            </div>
+                            <div class="kpi-icon" style="background: #fee2e2;">
+                                <svg style="color: #dc2626;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">预计补货金额</div>
+                                <div class="kpi-value" style="color: #6366f1;">¥74,900</div>
+                                <div style="color: #059669; font-size: 14px; margin-top: 4px;">可避免缺货损失</div>
+                            </div>
+                            <div class="kpi-icon" style="background: #eef2ff;">
+                                <svg style="color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 补货建议列表 -->
+                <div class="chart-card" style="margin-top: 24px;">
+                    <h2 class="chart-title">补货建议列表</h2>
+                    <p style="color: #6b7280; font-size: 14px; margin-bottom: 16px;">点击查看详情了解AI建议背后的计算逻辑</p>
+                    
+                    <div id="replenishment-list">
+                        <!-- 补货项目1 -->
+                        <div class="replenishment-item" data-id="1" style="border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px; overflow: hidden;">
+                            <div class="replenishment-header" style="padding: 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;" onclick="toggleReplenishment('1')">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div style="width: 48px; height: 48px; background: #fee2e2; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                        <svg style="width: 24px; height: 24px; color: #dc2626;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #111827;">AirPods Pro</div>
+                                        <div style="font-size: 14px; color: #6b7280;">耳机</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 24px;">
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 14px; color: #6b7280;">当前库存</div>
+                                        <div style="font-weight: 600; color: #111827;">50</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 14px; color: #6b7280;">预测销量</div>
+                                        <div style="font-weight: 600; color: #dc2626;">120</div>
+                                    </div>
+                                    <span class="badge high">高风险</span>
+                                    <button style="padding: 6px 12px; border: 1px solid #e5e7eb; background: white; border-radius: 6px; font-size: 14px; cursor: pointer;">建议补货 200 件</button>
+                                    <svg id="chevron-1" style="width: 20px; height: 20px; color: #6b7280; transition: transform 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div id="replenishment-detail-1" style="display: none; border-top: 1px solid #e5e7eb; background: #f9fafb; padding: 16px;">
+                                <div style="display: flex; align-items: start; gap: 12px;">
+                                    <svg style="width: 20px; height: 20px; color: #6366f1; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">为什么建议补货？</div>
+                                        <div style="background: white; border-radius: 8px; padding: 16px;">
+                                            <p style="color: #4b5563; font-size: 14px; line-height: 1.6; margin-bottom: 12px;">
+                                                基于过去7天日均销量17件，按80%服务水平和95%库存满足率计算。当前库存仅能支撑 <span style="font-weight: 600; color: #dc2626;">2.9 天</span>，远低于安全库存阈值（7天）。
+                                            </p>
+                                            <div style="display: flex; gap: 8px;">
+                                                <button onclick="showExplanationModal('1')" style="padding: 8px 16px; border: 1px solid #e5e7eb; background: white; border-radius: 6px; font-size: 14px; cursor: pointer;">查看完整解释</button>
+                                                <button style="padding: 8px 16px; background: #6366f1; color: white; border: none; border-radius: 6px; font-size: 14px; cursor: pointer;">确认补货</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 补货项目2 -->
+                        <div class="replenishment-item" data-id="2" style="border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px; overflow: hidden;">
+                            <div class="replenishment-header" style="padding: 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;" onclick="toggleReplenishment('2')">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <div style="width: 48px; height: 48px; background: #fef3c7; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                        <svg style="width: 24px; height: 24px; color: #d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #111827;">MacBook Air</div>
+                                        <div style="font-size: 14px; color: #6b7280;">电脑</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 24px;">
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 14px; color: #6b7280;">当前库存</div>
+                                        <div style="font-weight: 600; color: #111827;">80</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 14px; color: #6b7280;">预测销量</div>
+                                        <div style="font-weight: 600; color: #d97706;">95</div>
+                                    </div>
+                                    <span class="badge medium">中风险</span>
+                                    <button style="padding: 6px 12px; border: 1px solid #e5e7eb; background: white; border-radius: 6px; font-size: 14px; cursor: pointer;">建议补货 50 件</button>
+                                    <svg id="chevron-2" style="width: 20px; height: 20px; color: #6b7280; transition: transform 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div id="replenishment-detail-2" style="display: none; border-top: 1px solid #e5e7eb; background: #f9fafb; padding: 16px;">
+                                <div style="display: flex; align-items: start; gap: 12px;">
+                                    <svg style="width: 20px; height: 20px; color: #6366f1; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">为什么建议补货？</div>
+                                        <div style="background: white; border-radius: 8px; padding: 16px;">
+                                            <p style="color: #4b5563; font-size: 14px; line-height: 1.6; margin-bottom: 12px;">
+                                                基于季节性趋势分析和最近30天销量增长12%。当前库存可支撑 <span style="font-weight: 600; color: #d97706;">8.4 天</span>，接近安全库存阈值（7天）。
+                                            </p>
+                                            <div style="display: flex; gap: 8px;">
+                                                <button onclick="showExplanationModal('2')" style="padding: 8px 16px; border: 1px solid #e5e7eb; background: white; border-radius: 6px; font-size: 14px; cursor: pointer;">查看完整解释</button>
+                                                <button style="padding: 8px 16px; background: #6366f1; color: white; border: none; border-radius: 6px; font-size: 14px; cursor: pointer;">确认补货</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 解释弹窗 -->
+                <div id="explanation-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: center; justify-content: center; padding: 20px;">
+                    <div style="background: white; border-radius: 16px; max-width: 700px; width: 100%; max-height: 80vh; overflow: auto;">
+                        <div style="padding: 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                            <h2 id="modal-title" style="font-size: 20px; font-weight: 700; color: #111827;">补货建议详解</h2>
+                            <button onclick="closeExplanationModal()" style="background: none; border: none; cursor: pointer; padding: 8px;">
+                                <svg style="width: 20px; height: 20px; color: #6b7280;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div id="modal-content" style="padding: 24px;">
+                            <!-- 动态内容 -->
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 初始化智能补货页面
+        function initReplenishmentPage() {
+            // 页面已初始化
+        }
+        
+        // 切换补货项展开/收起
+        function toggleReplenishment(id) {
+            const detail = document.getElementById('replenishment-detail-' + id);
+            const chevron = document.getElementById('chevron-' + id);
+            
+            if (detail.style.display === 'none') {
+                detail.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                detail.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+        
+        // 显示解释弹窗
+        function showExplanationModal(id) {
+            const modal = document.getElementById('explanation-modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+            
+            const data = {
+                '1': {
+                    name: 'AirPods Pro',
+                    suggestion: '建议补货 200 件',
+                    currentInventory: 50,
+                    predictedSales: 120,
+                    daysLeft: '2.9',
+                    calculationLogic: '基于过去7天日均销量17件，按80%服务水平和95%库存满足率计算',
+                    dataScope: '全国区域，历史30天销售数据',
+                    timeRange: '预测未来14天需求',
+                    predictionModel: 'Prophet 时间序列预测 + 安全库存模型',
+                    riskCalculation: '当前库存可支撑2.9天，低于安全库存阈值7天',
+                    riskLevel: 'high'
+                },
+                '2': {
+                    name: 'MacBook Air',
+                    suggestion: '建议补货 50 件',
+                    currentInventory: 80,
+                    predictedSales: 95,
+                    daysLeft: '8.4',
+                    calculationLogic: '基于季节性趋势分析和最近30天销量增长12%',
+                    dataScope: '华东地区，历史45天销售数据',
+                    timeRange: '预测未来7天需求',
+                    predictionModel: 'Prophet 时间序列 + 移动平均',
+                    riskCalculation: '当前库存可支撑8.4天，接近安全库存阈值',
+                    riskLevel: 'medium'
+                }
+            };
+            
+            const item = data[id];
+            title.textContent = item.name + ' - 补货建议详解';
+            
+            content.innerHTML = `
+                <div style="background: #eef2ff; border-radius: 12px; padding: 20px; border: 1px solid #c7d2fe; margin-bottom: 24px;">
+                    <div style="font-weight: 600; color: #3730a3; margin-bottom: 8px;">AI 建议</div>
+                    <div style="color: #312e81; font-size: 18px; font-weight: 600;">${item.suggestion}</div>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-weight: 600; color: #111827; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <svg style="width: 16px; height: 16px; color: #6b7280;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        为什么建议补货？
+                    </h4>
+                    <div style="background: #f9fafb; border-radius: 12px; padding: 20px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                            <div>
+                                <div style="font-size: 14px; color: #6b7280; margin-bottom: 4px;">当前库存</div>
+                                <div style="font-size: 24px; font-weight: 700; color: #111827;">${item.currentInventory} 件</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; color: #6b7280; margin-bottom: 4px;">预测销量</div>
+                                <div style="font-size: 24px; font-weight: 700; color: #dc2626;">${item.predictedSales} 件</div>
+                            </div>
+                        </div>
+                        <div style="padding-top: 16px; border-top: 1px solid #e5e7eb;">
+                            <p style="color: #4b5563; font-size: 14px;">
+                                当前库存仅能支撑 <span style="font-weight: 700; color: ${item.riskLevel === 'high' ? '#dc2626' : '#d97706'};">${item.daysLeft} 天</span>，${item.riskLevel === 'high' ? '远低于' : '接近'}安全库存阈值（7天）。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-weight: 600; color: #111827; margin-bottom: 12px;">计算逻辑</h4>
+                    <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                        <p style="color: #4b5563; font-size: 14px; line-height: 1.6;">${item.calculationLogic}</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-weight: 600; color: #111827; margin-bottom: 12px;">数据口径</h4>
+                    <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="font-size: 14px; color: #6b7280;">统计范围</span>
+                            <span style="font-size: 14px; color: #111827; font-weight: 500;">${item.dataScope}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-size: 14px; color: #6b7280;">时间范围</span>
+                            <span style="font-size: 14px; color: #111827; font-weight: 500;">${item.timeRange}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-weight: 600; color: #111827; margin-bottom: 12px;">预测模型</h4>
+                    <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                        <p style="color: #4b5563; font-size: 14px; line-height: 1.6;">${item.predictionModel}</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-weight: 600; color: #111827; margin-bottom: 12px;">风险计算方式</h4>
+                    <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                        <p style="color: #4b5563; font-size: 14px; line-height: 1.6;">${item.riskCalculation}</p>
+                    </div>
+                </div>
+                
+                <div style="background: ${item.riskLevel === 'high' ? '#fef2f2' : '#fffbeb'}; border-radius: 12px; padding: 16px; border: 1px solid ${item.riskLevel === 'high' ? '#fecaca' : '#fde68a'};">
+                    <div style="display: flex; align-items: start; gap: 12px;">
+                        <svg style="width: 20px; height: 20px; color: ${item.riskLevel === 'high' ? '#dc2626' : '#d97706'}; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <div>
+                            <div style="font-weight: 600; color: ${item.riskLevel === 'high' ? '#991b1b' : '#92400e'};">风险提示</div>
+                            <p style="font-size: 14px; color: ${item.riskLevel === 'high' ? '#b91c1c' : '#a16207'}; margin-top: 4px;">
+                                ${item.riskLevel === 'high' ? '如不立即补货，预计4天后出现缺货，将导致 GMV 损失约 ¥75,000' : '库存接近警戒线，建议在未来3-5天内完成补货'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+        
+        // 关闭解释弹窗
+        function closeExplanationModal() {
+            document.getElementById('explanation-modal').style.display = 'none';
+        }
+        
+        // 点击弹窗外部关闭
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('explanation-modal');
+            if (modal && e.target === modal) {
+                closeExplanationModal();
+            }
+        });
+        
+        // AI销量预测页面
+        function getForecastHTML() {
+            return `
+                <h1 class="page-title">AI销量预测</h1>
+                <p class="page-subtitle">基于时间序列分析，预测未来14天销量趋势</p>
+                
+                <!-- 概览卡片 -->
+                <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">今日预测销量</div>
+                                <div class="kpi-value">1,250</div>
+                                <div class="kpi-change up" style="font-size: 14px; margin-top: 4px;">+12.5%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">本周预测</div>
+                                <div class="kpi-value">8,900</div>
+                                <div class="kpi-change up" style="font-size: 14px; margin-top: 4px;">+8.3%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #059669;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">下周预测</div>
+                                <div class="kpi-value">9,500</div>
+                                <div class="kpi-change up" style="font-size: 14px; margin-top: 4px;">+6.7%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #8b5cf6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">预测准确率</div>
+                                <div class="kpi-value">94.2%</div>
+                                <div style="color: #059669; font-size: 14px; margin-top: 4px;">置信度高</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-grid" style="margin-top: 24px;">
+                    <!-- 预测图表 -->
+                    <div class="chart-card">
+                        <h2 class="chart-title">未来14天销量预测</h2>
+                        <div class="chart-container">
+                            <svg class="chart-svg" viewBox="0 0 500 200">
+                                <defs>
+                                    <linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#6366f1" stop-opacity="0.3"/>
+                                        <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+                                    </linearGradient>
+                                    <linearGradient id="actualGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#059669" stop-opacity="0.3"/>
+                                        <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                
+                                <g class="chart-grid-lines">
+                                    <line x1="50" y1="20" x2="480" y2="20"/>
+                                    <line x1="50" y1="60" x2="480" y2="60"/>
+                                    <line x1="50" y1="100" x2="480" y2="100"/>
+                                    <line x1="50" y1="140" x2="480" y2="140"/>
+                                    <line x1="50" y1="180" x2="480" y2="180"/>
+                                </g>
+                                
+                                <g class="chart-axis">
+                                    <text x="40" y="25" text-anchor="end">1400</text>
+                                    <text x="40" y="65" text-anchor="end">1200</text>
+                                    <text x="40" y="105" text-anchor="end">1000</text>
+                                    <text x="40" y="145" text-anchor="end">800</text>
+                                    <text x="40" y="185" text-anchor="end">600</text>
+                                </g>
+                                
+                                <g class="chart-axis">
+                                    <text x="70" y="200" text-anchor="middle">5/26</text>
+                                    <text x="130" y="200" text-anchor="middle">5/27</text>
+                                    <text x="190" y="200" text-anchor="middle">5/28</text>
+                                    <text x="250" y="200" text-anchor="middle">5/29</text>
+                                    <text x="310" y="200" text-anchor="middle">5/30</text>
+                                    <text x="370" y="200" text-anchor="middle">5/31</text>
+                                    <text x="430" y="200" text-anchor="middle">6/1</text>
+                                </g>
+                                
+                                <path d="M70,130 L130,110 L190,140 L250,100 L310,80 L370,60 L430,50" fill="none" stroke="#059669" stroke-width="2"/>
+                                <path d="M370,60 L430,45 L460,35" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="5,5"/>
+                                
+                                <circle cx="70" cy="130" r="4" fill="#059669"/>
+                                <circle cx="130" cy="110" r="4" fill="#059669"/>
+                                <circle cx="190" cy="140" r="4" fill="#059669"/>
+                                <circle cx="250" cy="100" r="4" fill="#059669"/>
+                                <circle cx="310" cy="80" r="4" fill="#059669"/>
+                                <circle cx="370" cy="60" r="4" fill="#059669"/>
+                                <circle cx="430" cy="45" r="4" fill="#6366f1"/>
+                                <circle cx="460" cy="35" r="4" fill="#6366f1"/>
+                                
+                                <rect x="375" y="185" width="20" height="12" fill="#059669" rx="2"/>
+                                <text x="400" y="193" font-size="11" fill="#6b7280">实际</text>
+                                <rect x="420" y="185" width="20" height="12" fill="#6366f1" rx="2" stroke-dasharray="3,3" stroke="#6366f1"/>
+                                <text x="445" y="193" font-size="11" fill="#6b7280">预测</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- 预测详情 -->
+                    <div class="chart-card">
+                        <h2 class="chart-title">商品预测详情</h2>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 8px; background: #f9fafb;">
+                                <div>
+                                    <div style="font-weight: 600; color: #111827;">AirPods Pro</div>
+                                    <div style="font-size: 12px; color: #6b7280;">耳机</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 600; color: #111827;">120 件</div>
+                                    <div class="rank-growth up">+15.2%</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 8px; background: #f9fafb;">
+                                <div>
+                                    <div style="font-weight: 600; color: #111827;">iPhone 15 Pro</div>
+                                    <div style="font-size: 12px; color: #6b7280;">手机</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 600; color: #111827;">95 件</div>
+                                    <div class="rank-growth up">+8.5%</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 8px; background: #f9fafb;">
+                                <div>
+                                    <div style="font-weight: 600; color: #111827;">MacBook Air</div>
+                                    <div style="font-size: 12px; color: #6b7280;">电脑</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 600; color: #111827;">78 件</div>
+                                    <div class="rank-growth up">+12.3%</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 8px; background: #f9fafb;">
+                                <div>
+                                    <div style="font-weight: 600; color: #111827;">iPad Pro</div>
+                                    <div style="font-size: 12px; color: #6b7280;">平板</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 600; color: #111827;">65 件</div>
+                                    <div class="rank-growth up">+5.8%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 预测解释 -->
+                <div class="chart-card" style="margin-top: 24px;">
+                    <h2 class="chart-title">预测模型说明</h2>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                        <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                            <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">预测算法</div>
+                            <p style="font-size: 14px; color: #4b5563; line-height: 1.6;">Prophet 时间序列预测模型，结合季节性趋势和节假日效应</p>
+                        </div>
+                        <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                            <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">数据来源</div>
+                            <p style="font-size: 14px; color: #4b5563; line-height: 1.6;">历史90天销售数据、促销活动记录、节假日日历</p>
+                        </div>
+                        <div style="background: #f9fafb; border-radius: 12px; padding: 16px;">
+                            <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">置信区间</div>
+                            <p style="font-size: 14px; color: #4b5563; line-height: 1.6;">95%置信区间，未来7天预测误差率约5.8%</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initForecastPage() {}
+        
+        // 用户运营页面
+        function getUserHTML() {
+            return `
+                <h1 class="page-title">用户运营</h1>
+                <p class="page-subtitle">分析用户行为，识别高价值用户和流失风险</p>
+                
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">总用户数</div>
+                                <div class="kpi-value">10,000</div>
+                                <div class="kpi-change up" style="font-size: 14px; margin-top: 4px;">+5.2%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">高价值用户</div>
+                                <div class="kpi-value">1,200</div>
+                                <div style="color: #f59e0b; font-size: 14px; margin-top: 4px;">占比 12%</div>
+                            </div>
+                            <div class="kpi-icon" style="background: #fef3c7;">
+                                <svg style="color: #d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">活跃用户</div>
+                                <div class="kpi-value">3,500</div>
+                                <div class="kpi-change up" style="font-size: 14px; margin-top: 4px;">+8.3%</div>
+                            </div>
+                            <div class="kpi-icon" style="background: #dcfce7;">
+                                <svg style="color: #059669;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">流失风险</div>
+                                <div class="kpi-value" style="color: #dc2626;">150</div>
+                                <div style="color: #dc2626; font-size: 14px; margin-top: 4px;">需关注</div>
+                            </div>
+                            <div class="kpi-icon" style="background: #fee2e2;">
+                                <svg style="color: #dc2626;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-grid" style="margin-top: 24px;">
+                    <div class="chart-card" style="grid-column: 1;">
+                        <h2 class="chart-title">用户分层分布</h2>
+                        <div style="display: flex; justify-content: space-around; align-items: center; padding: 24px;">
+                            <div style="width: 180px; height: 180px; border-radius: 50%; background: conic-gradient(#6366f1 0deg, #6366f1 43.2deg, #059669 43.2deg, #059669 151.2deg, #f59e0b 151.2deg, #f59e0b 252deg, #dc2626 252deg, #dc2626 360deg); position: relative;">
+                                <div style="width: 120px; height: 120px; border-radius: 50%; background: white; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 24px; font-weight: 700; color: #111827;">10K</div>
+                                        <div style="font-size: 12px; color: #6b7280;">总用户</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 16px; height: 16px; background: #6366f1; border-radius: 4px;"></div>
+                                    <span style="color: #111827; font-weight: 500;">高价值用户</span>
+                                    <span style="color: #6b7280;">12%</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 16px; height: 16px; background: #059669; border-radius: 4px;"></div>
+                                    <span style="color: #111827; font-weight: 500;">高频用户</span>
+                                    <span style="color: #6b7280;">35%</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 16px; height: 16px; background: #f59e0b; border-radius: 4px;"></div>
+                                    <span style="color: #111827; font-weight: 500;">潜力用户</span>
+                                    <span style="color: #6b7280;">28%</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 16px; height: 16px; background: #dc2626; border-radius: 4px;"></div>
+                                    <span style="color: #111827; font-weight: 500;">流失风险</span>
+                                    <span style="color: #6b7280;">15%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card" style="grid-column: 2;">
+                        <h2 class="chart-title">流失风险用户</h2>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="background: #fee2e2; border-radius: 8px; padding: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 600; color: #111827;">张伟</div>
+                                        <div style="font-size: 12px; color: #6b7280;">最近活跃: 35天前</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-weight: 600; color: #dc2626;">85分</div>
+                                        <div style="font-size: 12px; color: #6b7280;">消费 ¥24,500</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #fef3c7; border-radius: 8px; padding: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 600; color: #111827;">李娜</div>
+                                        <div style="font-size: 12px; color: #6b7280;">最近活跃: 42天前</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-weight: 600; color: #d97706;">78分</div>
+                                        <div style="font-size: 12px; color: #6b7280;">消费 ¥12,800</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #fef3c7; border-radius: 8px; padding: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 600; color: #111827;">王强</div>
+                                        <div style="font-size: 12px; color: #6b7280;">最近活跃: 29天前</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-weight: 600; color: #d97706;">72分</div>
+                                        <div style="font-size: 12px; color: #6b7280;">消费 ¥18,500</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button style="width: 100%; margin-top: 12px; padding: 10px; border: 1px solid #e5e7eb; background: white; border-radius: 8px; cursor: pointer; color: #6366f1; font-weight: 500;">查看全部 150 位风险用户</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initUserPage() {}
+        
+        // AI经营周报页面
+        function getReportHTML() {
+            return `
+                <h1 class="page-title">AI经营周报</h1>
+                <p class="page-subtitle">2026-05-19 ~ 2026-05-25</p>
+                
+                <!-- 核心指标 -->
+                <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">本周GMV</div>
+                                <div class="kpi-value">¥1,250,000</div>
+                                <div class="kpi-change down" style="font-size: 14px; margin-top: 4px;">-8.5%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #6366f1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">订单量</div>
+                                <div class="kpi-value">8,500</div>
+                                <div class="kpi-change down" style="font-size: 14px; margin-top: 4px;">-5.2%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #059669;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-label">转化率</div>
+                                <div class="kpi-value">3.8%</div>
+                                <div class="kpi-change up" style="font-size: 14px; margin-top: 4px;">+0.2%</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <svg style="color: #8b5cf6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 关键洞察 -->
+                <div class="chart-card" style="margin-top: 24px;">
+                    <h2 class="chart-title">关键洞察</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                        <div style="background: #fee2e2; border-radius: 12px; padding: 20px; border-left: 4px solid #dc2626;">
+                            <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">华东地区销售下滑</div>
+                            <p style="font-size: 14px; color: #4b5563; margin-bottom: 12px;">华东地区本周GMV下降15%，是整体下滑的主要贡献者</p>
+                            <div style="display: flex; justify-content: space-around;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 18px; font-weight: 700; color: #dc2626;">-15.2%</div>
+                                    <div style="font-size: 12px; color: #6b7280;">华东</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 18px; font-weight: 700; color: #059669;">+3.1%</div>
+                                    <div style="font-size: 12px; color: #6b7280;">华南</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 18px; font-weight: 700; color: #d97706;">-2.5%</div>
+                                    <div style="font-size: 12px; color: #6b7280;">华北</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #dcfce7; border-radius: 12px; padding: 20px; border-left: 4px solid #059669;">
+                            <div style="font-weight: 600; color: #111827; margin-bottom: 8px;">耳机品类表现亮眼</div>
+                            <p style="font-size: 14px; color: #4b5563; margin-bottom: 12px;">AirPods系列本周销量增长15%，但库存告急</p>
+                            <div style="display: flex; justify-content: space-around;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 18px; font-weight: 700; color: #059669;">+15.2%</div>
+                                    <div style="font-size: 12px; color: #6b7280;">AirPods</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 18px; font-weight: 700; color: #059669;">+8.5%</div>
+                                    <div style="font-size: 12px; color: #6b7280;">iPhone</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 18px; font-weight: 700; color: #059669;">+12.3%</div>
+                                    <div style="font-size: 12px; color: #6b7280;">MacBook</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI建议 -->
+                <div class="chart-card" style="margin-top: 24px;">
+                    <h2 class="chart-title">AI建议</h2>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="border: 1px solid #fee2e2; border-radius: 12px; padding: 16px; background: #fefcfc;">
+                            <div style="display: flex; align-items: start; gap: 12px;">
+                                <div style="width: 8px; height: 8px; background: #dc2626; border-radius: 50%; margin-top: 6px;"></div>
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span class="badge high">紧急</span>
+                                        <span style="font-weight: 600; color: #111827;">紧急补货 AirPods Pro</span>
+                                    </div>
+                                    <p style="font-size: 14px; color: #4b5563; margin-top: 4px;">当前库存仅50件，预计4天后缺货。建议立即补货200件以上</p>
+                                    <p style="font-size: 13px; color: #059669; margin-top: 8px;">预计避免损失 GMV ¥75,000</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="border: 1px solid #fee2e2; border-radius: 12px; padding: 16px; background: #fefcfc;">
+                            <div style="display: flex; align-items: start; gap: 12px;">
+                                <div style="width: 8px; height: 8px; background: #dc2626; border-radius: 50%; margin-top: 6px;"></div>
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span class="badge high">紧急</span>
+                                        <span style="font-weight: 600; color: #111827;">增加华东地区投放</span>
+                                    </div>
+                                    <p style="font-size: 14px; color: #4b5563; margin-top: 4px;">华东地区本周销售下滑明显，建议增加广告投放和促销活动</p>
+                                    <p style="font-size: 13px; color: #059669; margin-top: 8px;">预计提升转化率 10-15%</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="border: 1px solid #fde68a; border-radius: 12px; padding: 16px; background: #fffbeb;">
+                            <div style="display: flex; align-items: start; gap: 12px;">
+                                <div style="width: 8px; height: 8px; background: #d97706; border-radius: 50%; margin-top: 6px;"></div>
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span class="badge medium">重要</span>
+                                        <span style="font-weight: 600; color: #111827;">高价值用户召回</span>
+                                    </div>
+                                    <p style="font-size: 14px; color: #4b5563; margin-top: 4px;">23位高价值用户30天未活跃，建议发送专属优惠券</p>
+                                    <p style="font-size: 13px; color: #059669; margin-top: 8px;">预计召回率 30%，挽回 GMV ¥35,000</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initReportPage() {}
+    </script>
+</body>
+</html>
